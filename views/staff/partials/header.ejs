@@ -238,6 +238,10 @@
       backdrop-filter: blur(10px) !important;
       border-bottom: 1px solid #e7ded0 !important;
       padding: 0 1.75rem !important;
+      /* backdrop-filter tao stacking context rieng -> can z-index de menu tai khoan
+         xo xuong khong bi the noi dung trang de len. */
+      position: relative !important;
+      z-index: 1030 !important;
     }
     .topbar .navbar-nav {
       gap: .6rem;
@@ -366,6 +370,32 @@
     }
     .qt-chip__name { font-weight: 600; font-size: .82rem; color: #241d18; }
     .qt-chip__sub { font-size: .68rem; color: #6b5f54; }
+    /* Khung tai khoan: bam vao ten -> menu tuy chinh / dang xuat */
+    .qt-tk { position: relative; }
+    button.qt-chip { cursor: pointer; font: inherit; text-align: left; transition: box-shadow .15s, border-color .15s; }
+    button.qt-chip:hover, .qt-tk.is-mo button.qt-chip { border-color: #c8a24b; box-shadow: 0 8px 22px -12px rgba(36,26,20,.55); }
+    button.qt-chip:focus-visible { outline: 2px solid #c8a24b; outline-offset: 2px; }
+    .qt-chip__meta { display: flex; flex-direction: column; line-height: 1.25; max-width: 210px; }
+    .qt-chip__name, .qt-chip__sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .qt-chip__mui { font-size: .7rem; color: #8a7d70; margin-left: .15rem; transition: transform .2s; }
+    .qt-tk.is-mo .qt-chip__mui { transform: rotate(180deg); }
+    .qt-tk__menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 1050; min-width: 250px; background: #fff;
+      border: 1px solid #e7ded0; border-radius: 14px; box-shadow: 0 18px 40px -14px rgba(36,26,20,.4); padding: .4rem; }
+    .qt-tk__menu[hidden] { display: none; }
+    .qt-tk__dau { display: flex; align-items: center; gap: .65rem; padding: .55rem .6rem .7rem; border-bottom: 1px solid #efe7db; margin-bottom: .3rem; }
+    .qt-tk__dau b { display: block; font-size: .9rem; color: #241d18; }
+    .qt-tk__dau small { color: #6b5f54; font-size: .75rem; }
+    .qt-chip__ava--lon { width: 38px; height: 38px; font-size: .95rem; flex-shrink: 0; }
+    .qt-tk__menu a, .qt-tk__menu button { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .55rem .65rem; border: 0; background: none;
+      border-radius: 9px; color: #3a2e26; font-size: .86rem; text-decoration: none; cursor: pointer; text-align: left; }
+    .qt-tk__menu a i, .qt-tk__menu button i { width: 18px; text-align: center; color: #b08d3e; }
+    .qt-tk__menu a:hover, .qt-tk__menu button:hover, .qt-tk__menu a:focus-visible, .qt-tk__menu button:focus-visible { background: #f7f1e6; outline: none; color: #241d18; }
+    .qt-tk__ke { height: 1px; background: #efe7db; margin: .3rem .2rem; }
+    .qt-tk__menu a.qt-tk__thoat, .qt-tk__menu a.qt-tk__thoat i { color: #b3352c; }
+    [data-theme="dark"] .qt-tk__menu { background: #221a14; border-color: rgba(255,255,255,.12); }
+    [data-theme="dark"] .qt-tk__menu a, [data-theme="dark"] .qt-tk__menu button, [data-theme="dark"] .qt-tk__dau b { color: #eee3d4; }
+    [data-theme="dark"] .qt-tk__menu a:hover, [data-theme="dark"] .qt-tk__menu button:hover { background: rgba(255,255,255,.07); }
+    [data-theme="dark"] .qt-tk__dau { border-color: rgba(255,255,255,.1); }
 
     .qt-icon-btn {
       width: 38px; height: 38px;
@@ -717,6 +747,10 @@
           <a class="qt-nav__item <%= typeof activePage !== 'undefined' && activePage==='qr-codes' ? 'active' : '' %>" href="/staff/qr-codes" data-match="/staff/qr-codes"><i class="fas fa-qrcode"></i><span>Mã QR bàn</span></a>
           <a class="qt-nav__item <%= typeof activePage !== 'undefined' && activePage==='customers' ? 'active' : '' %>" href="/staff/customers" data-match="/staff/customers"><i class="fas fa-address-book"></i><span>Danh sách khách hàng</span></a>
           <a class="qt-nav__item <%= typeof activePage !== 'undefined' && activePage==='chat' ? 'active' : '' %>" href="/staff/chat" data-match="/staff/chat"><i class="fas fa-comments"></i><span>Chat với khách hàng</span></a>
+          <a class="qt-nav__item <%= typeof activePage !== 'undefined' && activePage==='zalo-chat' ? 'active' : '' %>" href="/staff/zalo/chat" data-match="/staff/zalo/chat"><i class="fas fa-comment-dots" style="color:#4d94ff"></i><span>Zalo nhà hàng</span></a>
+          <% if (typeof dongVaiDuoc === 'function' && dongVaiDuoc(['Quan ly'])) { %>
+          <a class="qt-nav__item <%= typeof activePage !== 'undefined' && activePage==='zalo' ? 'active' : '' %>" href="/staff/zalo" data-match="/staff/zalo"><i class="fas fa-plug"></i><span>Kết nối Zalo</span></a>
+          <% } %>
         </div>
       <% } %>
 
@@ -728,6 +762,7 @@
           <%# Phuc vu cung tra loi chat (routes /staff/chat cho Quay, Phuc vu, Quan ly) - chi hien o day neu chua co trong nhom Le tan. %>
           <% if (!dongVaiDuoc(['Quay', 'letan', 'Quan ly'])) { %>
           <a class="qt-nav__item <%= typeof activePage !== 'undefined' && activePage==='chat' ? 'active' : '' %>" href="/staff/chat" data-match="/staff/chat"><i class="fas fa-comments"></i><span>Chat với khách hàng</span></a>
+          <a class="qt-nav__item <%= typeof activePage !== 'undefined' && activePage==='zalo-chat' ? 'active' : '' %>" href="/staff/zalo/chat" data-match="/staff/zalo/chat"><i class="fas fa-comment-dots" style="color:#4d94ff"></i><span>Zalo nhà hàng</span></a>
           <% } %>
           <a class="qt-nav__item <%= typeof activePage !== 'undefined' && (activePage==='kitchen' || activePage==='kds') ? 'active' : '' %>" href="/kds" data-match="/kds,/staff/kitchen"><i class="fas fa-bell-concierge"></i><span>Theo dõi món ra (KDS)</span></a>
           <a class="qt-nav__item <%= typeof activePage !== 'undefined' && activePage==='bao-cao-phuc-vu' ? 'active' : '' %>" href="/staff/phuc-vu/bao-cao" data-match="/staff/phuc-vu/bao-cao"><i class="fas fa-clipboard-check"></i><span>Báo cáo ca phục vụ</span></a>
@@ -900,20 +935,55 @@
           </span>
           <% } %>
           <%- include('../../partials/chuong-thong-bao', { laTb: 'nv', trangTb: '/staff/thong-bao' }) %>
-          <div class="qt-chip">
-            <span class="qt-chip__ava"><%= typeof staffName !== 'undefined' && staffName ? staffName.charAt(0).toUpperCase() : 'N' %></span>
-            <span class="qt-chip__meta">
-              <span class="qt-chip__name"><%= typeof staffName !== 'undefined' ? staffName : 'Nhân viên' %></span><br>
-              <span class="qt-chip__sub">
-                <% if (locals.hoSo && locals.hoSo.ten_cd) { %>
-                  <%= locals.hoSo.ten_cd %><% if (locals.hoSo.ten_bp) { %> · <%= locals.hoSo.ten_bp %><% } %>
-                <% } else { %>
-                  <%= session.staffRole || 'Nhân viên' %>
-                <% } %>
+          <%
+            // Ten that: ho so to chuc -> phien dang nhap -> bien route truyen rieng. Truoc chi doc
+            // bien `staffName` (da so route khong truyen) nen luon hien chu "Nhan vien".
+            var tenNv = (locals.hoSo && locals.hoSo.ten) || (session && session.staffName) || (typeof staffName !== 'undefined' && staffName) || 'Nhân viên';
+            var vaiTroNv = (locals.hoSo && locals.hoSo.ten_cd) ? locals.hoSo.ten_cd + (locals.hoSo.ten_bp ? ' · ' + locals.hoSo.ten_bp : '') : ((session && session.staffRole) || 'Nhân viên');
+          %>
+          <div class="qt-tk" id="qtTk">
+            <button type="button" class="qt-chip" id="qtTkNut" aria-haspopup="menu" aria-expanded="false" aria-controls="qtTkMenu" title="Tài khoản của bạn">
+              <span class="qt-chip__ava"><%= String(tenNv).trim().charAt(0).toUpperCase() %></span>
+              <span class="qt-chip__meta">
+                <span class="qt-chip__name"><%= tenNv %></span>
+                <span class="qt-chip__sub"><%= vaiTroNv %></span>
               </span>
-            </span>
+              <i class="fas fa-chevron-down qt-chip__mui" aria-hidden="true"></i>
+            </button>
+            <div class="qt-tk__menu" id="qtTkMenu" role="menu" hidden>
+              <div class="qt-tk__dau">
+                <span class="qt-chip__ava qt-chip__ava--lon"><%= String(tenNv).trim().charAt(0).toUpperCase() %></span>
+                <div><b><%= tenNv %></b><small><%= vaiTroNv %></small></div>
+              </div>
+              <a role="menuitem" href="/staff/profile"><i class="fas fa-user-pen"></i> Hồ sơ &amp; tùy chỉnh</a>
+              <a role="menuitem" href="/staff/profile#doi-mat-khau"><i class="fas fa-key"></i> Đổi mật khẩu</a>
+              <a role="menuitem" href="/staff/schedule"><i class="fas fa-calendar-day"></i> Lịch làm việc của tôi</a>
+              <a role="menuitem" href="/staff/attendance"><i class="fas fa-camera"></i> Chấm công</a>
+              <a role="menuitem" href="/staff/leave"><i class="fas fa-plane-departure"></i> Xin nghỉ phép</a>
+              <a role="menuitem" href="/staff/thong-bao"><i class="fas fa-bell"></i> Thông báo</a>
+              <div class="qt-tk__ke"></div>
+              <a role="menuitem" href="/staff/logout" class="qt-tk__thoat"><i class="fas fa-right-from-bracket"></i> Đăng xuất</a>
+            </div>
           </div>
-          <a class="qt-icon-btn" href="/staff/logout" title="Đăng xuất"><i class="fas fa-right-from-bracket"></i></a>
+          <script>
+          (function () {
+            var hop = document.getElementById('qtTk'), nut = document.getElementById('qtTkNut'), menu = document.getElementById('qtTkMenu');
+            if (!hop) return;
+            var muc = function () { return [].slice.call(menu.querySelectorAll('[role="menuitem"]')); };
+            function mo() { menu.hidden = false; nut.setAttribute('aria-expanded', 'true'); hop.classList.add('is-mo'); }
+            function dong(traFocus) { menu.hidden = true; nut.setAttribute('aria-expanded', 'false'); hop.classList.remove('is-mo'); if (traFocus) nut.focus(); }
+            nut.addEventListener('click', function (e) { e.stopPropagation(); if (menu.hidden) mo(); else dong(); });
+            nut.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown') { e.preventDefault(); mo(); muc()[0].focus(); } });
+            document.addEventListener('click', function (e) { if (!hop.contains(e.target)) dong(); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) dong(true); });
+            menu.addEventListener('keydown', function (e) {
+              var ds = muc(), i = ds.indexOf(document.activeElement);
+              if (e.key === 'ArrowDown') { e.preventDefault(); ds[(i + 1) % ds.length].focus(); }
+              if (e.key === 'ArrowUp') { e.preventDefault(); ds[(i - 1 + ds.length) % ds.length].focus(); }
+              if (e.key === 'Tab') dong();
+            });
+          })();
+          </script>
         </div>
       </nav>
       <!-- End of Topbar -->

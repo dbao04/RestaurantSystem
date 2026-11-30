@@ -1,0 +1,126 @@
+<%- include('partials/header') %>
+<style>
+  .zl { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 1.2rem; }
+  @media (max-width: 991px) { .zl { grid-template-columns: 1fr; } }
+  .zl-the { background: #fff; border: 1px solid #e7ded0; border-radius: 16px; padding: 1.2rem 1.3rem; }
+  .zl-the h2 { font-family: var(--qt-serif, Georgia, serif); font-size: 1.15rem; font-weight: 700; margin: 0 0 .9rem; display: flex; gap: .5rem; align-items: center; }
+  .zl-tt { display: flex; align-items: center; gap: .9rem; padding: .9rem 1rem; border-radius: 14px; background: #f7f2ea; }
+  .zl-tt img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }
+  .zl-cham { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; background: #b9aea3; }
+  .zl-cham.xanh { background: #1cc88a; box-shadow: 0 0 0 4px rgba(28,200,138,.2); }
+  .zl-cham.vang { background: #f6c23e; box-shadow: 0 0 0 4px rgba(246,194,62,.2); }
+  .zl-cham.do { background: #e74a3b; }
+  .zl-qr { text-align: center; padding: 1rem 0 .3rem; }
+  .zl-qr img { width: 260px; max-width: 100%; border-radius: 14px; border: 1px solid #e7ded0; background: #fff; padding: 8px; }
+  .zl-so { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin-top: 1rem; }
+  .zl-so div { background: #faf7f2; border-radius: 12px; padding: .7rem; text-align: center; }
+  .zl-so b { display: block; font-size: 1.35rem; }
+  .zl-so span { font-size: .75rem; color: #8a7d70; }
+  .zl-canh li { margin-bottom: .45rem; font-size: .9rem; }
+  [data-theme="dark"] .zl-the { background: var(--nh-surface, #221a14); border-color: rgba(255,255,255,.1); }
+  [data-theme="dark"] .zl-tt, [data-theme="dark"] .zl-so div { background: rgba(255,255,255,.05); }
+</style>
+
+<div class="d-flex justify-content-between align-items-end flex-wrap mb-3" style="gap:.75rem">
+  <div>
+    <h1 class="h3 text-gray-800 mb-1"><i class="fas fa-comment-dots text-primary"></i> Kết nối Zalo nhà hàng</h1>
+    <div class="small text-muted">Khách nhắn Zalo cho nhà hàng → hiện ngay ở <a href="/staff/chat">Chat với khách hàng</a>; nhân viên trả lời trên hệ thống → tới Zalo của khách. Khách cũng đăng nhập website bằng Zalo được.</div>
+  </div>
+</div>
+
+<div class="zl">
+  <section class="zl-the">
+    <h2><i class="fas fa-plug text-warning"></i> Trạng thái kết nối</h2>
+    <div class="zl-tt" id="khungTT" aria-live="polite"></div>
+    <div class="zl-qr" id="khungQR" hidden>
+      <img id="anhQR" alt="Mã QR đăng nhập Zalo">
+      <p class="small text-muted mt-2 mb-0">Mở app <b>Zalo</b> trên điện thoại của số Zalo nhà hàng → biểu tượng <b>quét mã</b> → quét mã này → bấm <b>Đăng nhập</b>.</p>
+    </div>
+    <div class="d-flex flex-wrap mt-3" style="gap:.5rem">
+      <button type="button" class="btn btn-primary" id="nutKetNoi"><i class="fas fa-qrcode"></i> Kết nối bằng mã QR</button>
+      <button type="button" class="btn btn-outline-danger" id="nutNgat" hidden><i class="fas fa-power-off"></i> Ngắt kết nối</button>
+    </div>
+    <% if (!coKhoaMaHoa) { %><div class="alert alert-warning small mt-3 mb-0">Thiếu biến <code>SESSION_SECRET</code> trong .env – phiên Zalo sẽ không được lưu, mỗi lần khởi động lại máy chủ phải quét QR lại.</div><% } %>
+    <div class="custom-control custom-switch mt-3">
+      <input type="checkbox" class="custom-control-input" id="chuyenWeb" <%= chuyenTinWeb ? 'checked' : '' %>>
+      <label class="custom-control-label" for="chuyenWeb"><b>Chuyển tin khách nhắn trên website về Zalo nhà hàng</b></label>
+      <div class="small text-muted">Mỗi tin khách gửi ở khung chat website hiện trong mục <b>“Cloud của tôi”</b> của Zalo nhà hàng (chỉ điện thoại nhà hàng thấy). Bấm giữ tin → <b>Trả lời</b> để gửi lại cho khách – câu trả lời hiện trên website của khách (và Zalo của khách nếu đã liên kết). <span id="kqChuyen"></span></div>
+    </div>
+    <div class="zl-so">
+      <div><b><%= tk.so_khach %></b><span>khách đã liên kết Zalo</span></div>
+      <div><b><%= tk.dang_nhap %></b><span>khách đăng nhập bằng Zalo</span></div>
+      <div><b><%= tk.tin_hom_nay %></b><span>tin Zalo hôm nay</span></div>
+    </div>
+  </section>
+
+  <section class="zl-the">
+    <h2><i class="fas fa-triangle-exclamation text-danger"></i> Lưu ý khi dùng Zalo cá nhân</h2>
+    <ul class="zl-canh pl-3 mb-0">
+      <li>Đây là kết nối <b>không chính thức</b> (Zalo không có API cho tài khoản cá nhân). Zalo có thể <b>hạn chế hoặc khóa</b> tài khoản – hãy dùng <b>một số Zalo riêng cho nhà hàng</b>, không dùng Zalo cá nhân chính.</li>
+      <li>Hệ thống tự giãn cách tin gửi đi (≥ 1,5 giây/tin, tối đa 20 tin/phút) để giảm nguy cơ bị khóa. <b>Không dùng để nhắn quảng cáo hàng loạt.</b></li>
+      <li>Chỉ <b>một nơi</b> giữ được phiên: mở Zalo Web / Zalo PC đăng nhập bằng mã QR ở máy khác sẽ đẩy kết nối này ra. App Zalo trên điện thoại vẫn dùng bình thường.</li>
+      <li>Khi Zalo thay đổi hệ thống, kết nối có thể ngừng vài ngày tới khi thư viện được cập nhật – chat trên website và đăng nhập bằng mật khẩu vẫn chạy bình thường.</li>
+      <li>Phiên đăng nhập được <b>mã hóa</b> trên máy chủ và không bao giờ gửi ra trình duyệt. Bấm <b>Ngắt kết nối</b> để xóa hẳn.</li>
+      <li>Tin nhắn và số điện thoại khách được lưu để chăm sóc khách – theo Nghị định 13/2023, khách đồng ý khi đăng nhập / nhắn cho nhà hàng.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var thoat = function (s) { var e = document.createElement('span'); e.textContent = s == null ? '' : String(s); return e.innerHTML; };
+  var TT = <%- JSON.stringify(tt).replace(/</g, '\\u003c') %>;
+  var hen = null;
+  var NHAN = {
+    chua_ket_noi: ['', 'Chưa kết nối Zalo'], dang_ket_noi: ['vang', 'Đang kết nối lại bằng phiên đã lưu…'],
+    cho_quet: ['vang', 'Đang chờ quét mã QR'], da_quet: ['vang', 'Đã quét – bấm Đăng nhập trên điện thoại'],
+    het_han_qr: ['do', 'Mã QR đã hết hạn – bấm Kết nối để lấy mã mới'], da_ket_noi: ['xanh', 'Đã kết nối'], loi: ['do', 'Lỗi kết nối'],
+  };
+  function ve(t) {
+    TT = t;
+    var n = NHAN[t.ma] || ['', t.ma];
+    $('khungTT').innerHTML = (t.avatar ? '<img src="' + thoat(t.avatar) + '" alt="">' : '<span class="zl-cham ' + n[0] + '"></span>') +
+      '<div><div class="font-weight-bold">' + thoat(n[1]) + (t.ten ? ' · ' + thoat(t.ten) : '') + '</div>' +
+      (t.loi ? '<div class="small text-danger">' + thoat(t.loi) + '</div>' : '') +
+      (t.ma === 'da_ket_noi' ? '<div class="small text-muted">Đang nhận tin Zalo realtime. Khách có thể đăng nhập website bằng Zalo.</div>' : '') + '</div>';
+    var coQR = (t.ma === 'cho_quet') && t.qr;
+    $('khungQR').hidden = !coQR;
+    if (coQR) $('anhQR').src = t.qr;
+    $('nutNgat').hidden = !(t.ma === 'da_ket_noi' || t.ma === 'loi' || t.ma === 'dang_ket_noi');
+    $('nutKetNoi').innerHTML = t.ma === 'da_ket_noi' ? '<i class="fas fa-qrcode"></i> Đăng nhập số Zalo khác' : '<i class="fas fa-qrcode"></i> Kết nối bằng mã QR';
+    var dangCho = ['cho_quet', 'da_quet', 'dang_ket_noi'].indexOf(t.ma) >= 0;
+    clearTimeout(hen);
+    if (dangCho) hen = setTimeout(hoi, 2000);
+  }
+  async function hoi() {
+    try { var r = await fetch('/api/staff/zalo/trang-thai'); var j = await r.json(); if (j.ok) ve(j); }
+    catch (e) { hen = setTimeout(hoi, 4000); }
+  }
+  async function goi(url) {
+    var r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    var j = await r.json(); if (!j.ok) throw new Error(j.thong_bao || 'Lỗi'); return j;
+  }
+  $('nutKetNoi').addEventListener('click', async function () {
+    if (TT.ma === 'da_ket_noi' && !(await window.xacNhan('Đăng xuất số Zalo hiện tại và đăng nhập số khác?', { dongY: 'Tiếp tục' }))) return;
+    this.disabled = true;
+    try { ve(await goi('/api/staff/zalo/ket-noi')); setTimeout(hoi, 1200); } catch (e) { alert(e.message); }
+    finally { this.disabled = false; }
+  });
+  $('nutNgat').addEventListener('click', async function () {
+    if (!(await window.xacNhan('Ngắt kết nối và xóa phiên Zalo đã lưu? Tin Zalo sẽ không còn về hệ thống cho tới khi quét QR lại.', { nguyHiem: true, dongY: 'Ngắt kết nối' }))) return;
+    try { await goi('/api/staff/zalo/ngat'); hoi(); } catch (e) { alert(e.message); }
+  });
+  $('chuyenWeb').addEventListener('change', async function () {
+    var o = this;
+    try {
+      var r = await fetch('/api/staff/zalo/chuyen-tin-web', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bat: o.checked }) });
+      var j = await r.json(); if (!j.ok) throw new Error(j.thong_bao || 'Lỗi');
+      $('kqChuyen').className = 'text-success'; $('kqChuyen').textContent = o.checked ? 'Đã bật.' : 'Đã tắt.';
+    } catch (e) { o.checked = !o.checked; alert(e.message); }
+  });
+  ve(TT);
+})();
+</script>
+
+<%- include('partials/footer') %>

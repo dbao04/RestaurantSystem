@@ -6,6 +6,11 @@
 
 const db = require('../config/db');
 
+/** Dieu kien SQL cho mot kenh chat. 'zalo' -> chi tin Zalo; con lai -> tin website. */
+function dieuKienKenh(kenh, tienTo = '') {
+  return kenh === 'zalo' ? `${tienTo}kenh = 'zalo'` : `(${tienTo}kenh IS NULL OR ${tienTo}kenh <> 'zalo')`;
+}
+
 const engagementService = {
   // ============ CHAT / MESSAGING OPERATIONS ============
   sendMessage: async (id_kh, id_nv, noi_dung, nguoi_gui, tep = null) => {
@@ -21,54 +26,55 @@ const engagementService = {
     return result.insertId;
   },
 
-  getConversation: async (id_kh) => {
+  // KENH: tin website (kenh NULL) va tin Zalo nha hang (kenh 'zalo') la HAI hop thu rieng -
+  // "Chat voi khach hang" chi doc kenh web, "Zalo nha hang" chi doc kenh zalo.
+  getConversation: async (id_kh, kenh = 'web') => {
     const [rows] = await db.query(
-      `SELECT c.*, nv.ten AS ten_nv 
-       FROM chat c 
+      `SELECT c.*, nv.ten AS ten_nv
+       FROM chat c
        LEFT JOIN nhan_vien nv ON c.id_nv = nv.id_nv
-       WHERE c.id_kh = ?
-       ORDER BY c.thoigian ASC`,
+       WHERE c.id_kh = ? AND ${dieuKienKenh(kenh, 'c.')}
+       ORDER BY c.thoigian ASC, c.id_chat ASC`,
       [id_kh]
     );
     return rows;
   },
 
-  getMessagesForCustomer: async (id_kh) => {
+  getMessagesForCustomer: async (id_kh, kenh = 'web') => {
     const [rows] = await db.query(
       `SELECT c.*, k.ten AS ten_kh, nv.ten AS ten_nv
        FROM chat c
        JOIN khach_hang k ON c.id_kh = k.id
        LEFT JOIN nhan_vien nv ON c.id_nv = nv.id_nv
-       WHERE c.id_kh = ?
-       ORDER BY c.thoigian ASC`,
+       WHERE c.id_kh = ? AND ${dieuKienKenh(kenh, 'c.')}
+       ORDER BY c.thoigian ASC, c.id_chat ASC`,
       [id_kh]
     );
     return rows;
   },
 
-  markAsRead: async (id, nguoi_gui) => {
-    // Handle both customer and staff ids
-    // If nguoi_gui is 'nhanvien', id is customer id; if 'khach', id is customer id
+  markAsRead: async (id, nguoi_gui, kenh = 'web') => {
     await db.query(
-      `UPDATE chat SET da_doc = 1 WHERE id_kh = ? AND nguoi_gui = ?`,
+      `UPDATE chat SET da_doc = 1 WHERE id_kh = ? AND nguoi_gui = ? AND ${dieuKienKenh(kenh)}`,
       [id, nguoi_gui]
     );
   },
 
-  getChatCustomers: async () => {
+  getChatCustomers: async (kenh = 'web') => {
+    const dk = dieuKienKenh(kenh);
     const [rows] = await db.query(
       `SELECT k.id, k.ten, k.sodienthoai,
         (SELECT CASE
             WHEN noi_dung IS NOT NULL AND noi_dung <> '' THEN noi_dung
-            WHEN loai_file = 'image' THEN CONCAT('📷 [Hình ảnh] ', COALESCE(ten_file, ''))
-            WHEN loai_file IS NOT NULL THEN CONCAT('📎 [Tệp] ', COALESCE(ten_file, ''))
+            WHEN loai_file = 'image' THEN CONCAT('[Hình ảnh] ', COALESCE(ten_file, ''))
+            WHEN loai_file IS NOT NULL THEN CONCAT('[Tệp] ', COALESCE(ten_file, ''))
             ELSE ''
           END
-         FROM chat WHERE id_kh = k.id ORDER BY thoigian DESC, id_chat DESC LIMIT 1) AS last_msg,
-        (SELECT thoigian FROM chat WHERE id_kh = k.id ORDER BY thoigian DESC, id_chat DESC LIMIT 1) AS last_time,
-        (SELECT COUNT(*) FROM chat WHERE id_kh = k.id AND nguoi_gui = 'khach' AND da_doc = 0) AS unread
+         FROM chat WHERE id_kh = k.id AND ${dk} ORDER BY thoigian DESC, id_chat DESC LIMIT 1) AS last_msg,
+        (SELECT thoigian FROM chat WHERE id_kh = k.id AND ${dk} ORDER BY thoigian DESC, id_chat DESC LIMIT 1) AS last_time,
+        (SELECT COUNT(*) FROM chat WHERE id_kh = k.id AND ${dk} AND nguoi_gui = 'khach' AND da_doc = 0) AS unread
        FROM khach_hang k
-       WHERE EXISTS (SELECT 1 FROM chat WHERE id_kh = k.id)
+       WHERE EXISTS (SELECT 1 FROM chat WHERE id_kh = k.id AND ${dk})
        ORDER BY last_time DESC`
     );
     return rows;

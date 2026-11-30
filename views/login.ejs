@@ -66,6 +66,160 @@
           </div>
         </div>
       </form>
+
+      <% if (typeof zaloSanSang !== 'undefined' && zaloSanSang) { %>
+      <%# Dang nhap bang Zalo (routes/zalo.js): (1) quet QR -> khach gui ma ngan cho Zalo nha hang;
+          (2) nhap so -> nha hang gui ma 6 so toi Zalo cua so do. %>
+      <div class="zl-chia"><span><%= t('zalo.hoac') %></span></div>
+      <button type="button" class="zl-nut" id="zlMo"><span class="zl-logo">Zalo</span> <%= t('zalo.nut') %></button>
+      <div class="zl-khung" id="zlKhung" hidden>
+        <div class="zl-tab" role="tablist">
+          <button type="button" role="tab" data-zl-tab="qr" aria-selected="true"><i class="fas fa-qrcode"></i> <%= t('zalo.tab_qr') %></button>
+          <button type="button" role="tab" data-zl-tab="sdt" aria-selected="false"><i class="fas fa-mobile-screen"></i> <%= t('zalo.tab_sdt') %></button>
+        </div>
+
+        <div data-zl-pane="qr">
+          <div id="zlQ1">
+            <p class="small text-muted mb-2"><%= t('zalo.qr_hd') %></p>
+            <div class="zl-qr"><img id="zlQrAnh" alt="QR Zalo" hidden><div id="zlQrTim" class="small" hidden></div></div>
+            <div class="zl-ma-nhan"><%= t('zalo.qr_ma') %></div>
+            <div class="zl-ma" id="zlQrMa" aria-live="polite">…</div>
+            <a class="nh-auth-btn zl-mo-app" id="zlQrLink" href="#" target="_blank" rel="noopener" hidden><i class="fas fa-up-right-from-square"></i> <%= t('zalo.qr_mo') %></a>
+            <p class="small text-muted text-center mt-2 mb-0" id="zlQrCho"></p>
+            <div class="text-center mt-2" id="zlQrHet" hidden><span class="small text-danger"><%= t('zalo.qr_het') %></span> <a href="#" id="zlQrMoi"><%= t('zalo.lay_ma_moi') %></a></div>
+          </div>
+          <div id="zlQ2" hidden>
+            <p class="small mb-2" id="zlQrNhan"></p>
+            <input type="tel" id="zlQrSdt" class="nh-auth-input" inputmode="tel" maxlength="15" placeholder="<%= t('zalo.p_sdt') %>" aria-label="<%= t('zalo.p_sdt') %>" autocomplete="tel">
+            <button type="button" class="nh-auth-btn mt-2" id="zlQrXong"><i class="fas fa-right-to-bracket"></i> <%= t('zalo.hoan_tat') %></button>
+            <div class="text-center mt-2"><a href="#" class="small" id="zlQrBoQua"><%= t('zalo.bo_qua') %></a></div>
+          </div>
+        </div>
+
+        <div data-zl-pane="sdt" hidden>
+          <p class="small text-muted mb-2"><%= t('zalo.mo_ta') %></p>
+          <div id="zlB1">
+            <input type="tel" id="zlSdt" class="nh-auth-input" inputmode="tel" maxlength="15" placeholder="<%= t('zalo.p_sdt') %>" aria-label="<%= t('zalo.p_sdt') %>" autocomplete="tel">
+            <button type="button" class="nh-auth-btn mt-2" id="zlGui"><i class="fas fa-paper-plane"></i> <%= t('zalo.gui_ma') %></button>
+          </div>
+          <div id="zlB2" hidden>
+            <p class="small mb-2" id="zlDaGui"></p>
+            <input type="text" id="zlMa" class="nh-auth-input" inputmode="numeric" maxlength="6" placeholder="<%= t('zalo.p_ma') %>" aria-label="<%= t('zalo.p_ma') %>" autocomplete="one-time-code">
+            <button type="button" class="nh-auth-btn mt-2" id="zlXn"><i class="fas fa-right-to-bracket"></i> <%= t('zalo.xac_nhan') %></button>
+            <div class="d-flex justify-content-between mt-2 small">
+              <a href="#" id="zlDoi"><%= t('zalo.doi_so') %></a><a href="#" id="zlLai"><%= t('zalo.gui_lai') %></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="nh-auth-alert nh-auth-alert--danger mt-2 mb-0" id="zlLoi" hidden role="alert"></div>
+        <p class="small text-muted mt-2 mb-0" style="font-size:.75rem"><%= t('zalo.dong_y') %></p>
+      </div>
+      <style>
+        .zl-chia { display: flex; align-items: center; gap: .75rem; margin: 1.2rem 0 .9rem; color: #9a8b7d; font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; }
+        .zl-chia::before, .zl-chia::after { content: ''; flex: 1; height: 1px; background: rgba(0,0,0,.1); }
+        .zl-nut { width: 100%; display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 48px; border-radius: 12px; border: 1px solid #0068ff; background: #fff; color: #0068ff; font-weight: 700; cursor: pointer; }
+        .zl-nut:hover, .zl-nut:focus-visible { background: #eef5ff; outline: none; }
+        .zl-nut[hidden], .zl-khung [hidden] { display: none !important; }
+        .zl-logo { background: #0068ff; color: #fff; border-radius: 8px; padding: .1rem .45rem; font-weight: 800; font-size: .85rem; }
+        .zl-khung { margin-top: .9rem; }
+        .zl-tab { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; background: rgba(0,104,255,.07); padding: .25rem; border-radius: 12px; margin-bottom: .8rem; }
+        .zl-tab button { border: 0; background: transparent; border-radius: 9px; padding: .5rem; font-weight: 700; color: #4a6aa0; cursor: pointer; min-height: 40px; }
+        .zl-tab button[aria-selected="true"] { background: #fff; color: #0068ff; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+        .zl-qr { display: flex; justify-content: center; margin: .4rem 0 .6rem; }
+        .zl-qr img { width: 210px; height: 210px; border: 1px solid #dbe6fb; border-radius: 14px; padding: 6px; background: #fff; }
+        .zl-ma-nhan { text-align: center; font-size: .78rem; color: #7a6c60; text-transform: uppercase; letter-spacing: .08em; }
+        .zl-ma { text-align: center; font: 800 1.9rem/1.2 ui-monospace, Consolas, monospace; letter-spacing: .18em; color: #0068ff; margin: .15rem 0 .5rem; user-select: all; }
+        .zl-mo-app { display: none; text-decoration: none; text-align: center; }
+        @media (pointer: coarse) { .zl-mo-app:not([hidden]) { display: block; } }
+        [data-theme="dark"] .zl-nut { background: transparent; }
+        [data-theme="dark"] .zl-tab button[aria-selected="true"] { background: rgba(255,255,255,.1); }
+      </style>
+      <script>
+      (function () {
+        var $ = function (id) { return document.getElementById(id); };
+        var T = <%- JSON.stringify({ daGui: t('zalo.da_gui'), cho: t('zalo.qr_cho'), tim: t('zalo.qr_tim'), daNhan: t('zalo.qr_da_nhan') }).replace(/</g, '\\u003c') %>;
+        var sdt = '', hoi = null, dem = null, hetLuc = 0, dangQr = false;
+        function loi(m) { $('zlLoi').textContent = m || ''; $('zlLoi').hidden = !m; }
+        async function goi(url, body) {
+          var r = await fetch(url, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+          var j = await r.json().catch(function () { return { ok: false }; });
+          if (!j.ok) throw new Error(j.thong_bao || 'Lỗi');
+          return j;
+        }
+        function chonTab(k) {
+          document.querySelectorAll('[data-zl-tab]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-zl-tab') === k)); });
+          document.querySelectorAll('[data-zl-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-zl-pane') !== k; });
+          loi('');
+          if (k === 'qr' && !dangQr) taoQr(); else if (k === 'sdt') $('zlSdt').focus();
+        }
+        document.querySelectorAll('[data-zl-tab]').forEach(function (b) { b.addEventListener('click', function () { chonTab(b.getAttribute('data-zl-tab')); }); });
+        $('zlMo').addEventListener('click', function () { $('zlKhung').hidden = false; this.hidden = true; chonTab('qr'); });
+
+        // ---------- Quet QR ----------
+        function dungHoi() { clearTimeout(hoi); clearInterval(dem); }
+        async function taoQr() {
+          dungHoi(); dangQr = true; loi('');
+          $('zlQ1').hidden = false; $('zlQ2').hidden = true; $('zlQrHet').hidden = true; $('zlQrMa').textContent = '…';
+          try {
+            var j = await goi('/dang-nhap-zalo/qr/tao', {});
+            $('zlQrMa').textContent = j.ma;
+            $('zlQrAnh').hidden = !j.qr; if (j.qr) $('zlQrAnh').src = j.qr;
+            $('zlQrTim').hidden = !!j.qr; $('zlQrTim').textContent = T.tim.replace('{ten}', j.ten_zalo_nha_hang || '');
+            $('zlQrLink').hidden = !j.link; if (j.link) $('zlQrLink').href = j.link;
+            hetLuc = Date.now() + j.han_phut * 60000;
+            var ve = function () { var g = Math.max(0, Math.round((hetLuc - Date.now()) / 1000)); $('zlQrCho').textContent = T.cho.replace('{giay}', g); };
+            ve(); dem = setInterval(ve, 1000);
+            hoi = setTimeout(hoiQr, 2000);
+          } catch (e) { loi(e.message); dangQr = false; }
+        }
+        async function hoiQr() {
+          try {
+            var j = await goi('/dang-nhap-zalo/qr/trang-thai');
+            if (j.trang_thai === 'xong') { location.href = j.tiep || '/'; return; }
+            if (j.trang_thai === 'het_han') { dungHoi(); dangQr = false; $('zlQrCho').textContent = ''; $('zlQrHet').hidden = false; return; }
+            if (j.trang_thai === 'can_sdt') {
+              dungHoi(); $('zlQ1').hidden = true; $('zlQ2').hidden = false;
+              $('zlQrNhan').textContent = T.daNhan.replace('{ten}', j.ten || 'Zalo'); $('zlQrSdt').focus(); return;
+            }
+          } catch (e) { loi(e.message); dungHoi(); dangQr = false; return; }
+          hoi = setTimeout(hoiQr, 2000);
+        }
+        $('zlQrMoi').addEventListener('click', function (e) { e.preventDefault(); taoQr(); });
+        async function hoanTat(body) {
+          loi(''); var nut = $('zlQrXong'); nut.disabled = true;
+          try { var j = await goi('/dang-nhap-zalo/qr/hoan-tat', body); location.href = j.tiep || '/'; }
+          catch (e) { loi(e.message); nut.disabled = false; }
+        }
+        $('zlQrXong').addEventListener('click', function () { hoanTat({ sdt: $('zlQrSdt').value.trim() }); });
+        $('zlQrSdt').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); hoanTat({ sdt: this.value.trim() }); } });
+        $('zlQrBoQua').addEventListener('click', function (e) { e.preventDefault(); hoanTat({ bo_qua: true }); });
+
+        // ---------- So dien thoai + ma OTP ----------
+        async function guiMa() {
+          loi(''); sdt = $('zlSdt').value.trim();
+          var nut = $('zlGui'); nut.disabled = true;
+          try {
+            var j = await goi('/dang-nhap-zalo/gui-ma', { sdt: sdt });
+            $('zlDaGui').textContent = T.daGui.replace('{sdt}', j.sdt_an);
+            $('zlB1').hidden = true; $('zlB2').hidden = false; $('zlMa').value = ''; $('zlMa').focus();
+          } catch (e) { loi(e.message); } finally { nut.disabled = false; }
+        }
+        $('zlGui').addEventListener('click', guiMa);
+        $('zlSdt').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); guiMa(); } });
+        async function xacNhan() {
+          loi(''); var nut = $('zlXn'); nut.disabled = true;
+          try { var j = await goi('/dang-nhap-zalo/xac-nhan', { sdt: sdt, ma: $('zlMa').value }); location.href = j.tiep || '/'; }
+          catch (e) { loi(e.message); nut.disabled = false; }
+        }
+        $('zlXn').addEventListener('click', xacNhan);
+        $('zlMa').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); xacNhan(); } });
+        $('zlMa').addEventListener('input', function () { if (this.value.replace(/\D/g, '').length === 6) xacNhan(); });
+        $('zlDoi').addEventListener('click', function (e) { e.preventDefault(); loi(''); $('zlB2').hidden = true; $('zlB1').hidden = false; $('zlSdt').focus(); });
+        $('zlLai').addEventListener('click', function (e) { e.preventDefault(); $('zlSdt').value = sdt; guiMa(); });
+      })();
+      </script>
+      <% } %>
     </div>
   </div>
 </section>

@@ -1272,3 +1272,60 @@ views/staff/partials/tiec-chot.ejs; tab thu 3 "Chot & bao cao")
   ban", dong ghi "Chi hien viec cua <nhom>. Tien do ca tiec x/y"; bo phan khong co viec -> bao ro.
   Tinh so khach chot / bao cao van dung toan bo viec.
 - Kiem tra tiec 225: quan ly 16 viec; giamsatpv 5 (Giam sat PV 3 + Phuc vu 2); beptruong 6; thukho 1.
+
+[28/11] ZALO CA NHAN cua nha hang (thu vien khong chinh thuc zca-js 2.3.0, ghim dung phien ban)
+- Chu du an chon Zalo ca nhan thay OA sau khi duoc bao rui ro (trai dieu khoan Zalo, co the bi khoa,
+  thu vien co the ngung khi Zalo doi giao thuc). Khuyen dung so Zalo RIENG cho nha hang.
+- services/zaloCaNhanService.js: dang nhap bang QR (trang /staff/zalo, Ban dieu hanh), phien ma hoa
+  AES-256-GCM (khoa tu SESSION_SECRET) luu cau_hinh 'zalo.phien', tu dang nhap lai khi khoi dong;
+  listener nhan tin 1-1 (bo qua nhom) -> bang chat (cot moi kenh, zalo_msg_id; chong trung theo msgId)
+  -> socket room_<id_kh> + staff_room 'chat:hoi-thoai'; nguoi la nhan tin -> khach tam sodienthoai
+  'ZL_<uid base36>'; bang zalo_lien_ket (zalo_uid <-> id_kh). Gui tin: hang doi >= 1,5s/tin, <= 20 tin/phut.
+- Nhan vien tra loi o /staff/chat: khach co lien ket Zalo -> gui them qua Zalo (anh/tep trong
+  /uploads/chat gui kem); nhan "Zalo" o danh sach / dau hoi thoai / tung tin; bao loi neu chua toi Zalo;
+  canh bao khi Zalo nha hang mat ket noi. Danh sach hoi thoai tu cap nhat khi khach khac nhan (web + Zalo).
+- Khach "Dang nhap bang Zalo" (/login, chi hien khi Zalo nha hang dang ket noi): nhap SDT -> tim Zalo
+  theo so (findUser) -> gui ma 6 so toi Zalo do -> nhap ma = da xac minh SDT + lay ten Zalo. Tai khoan
+  theo SDT (co thi dang nhap, chua co thi tao; khach tam ZL_ cua cung uid duoc nang len / chuyen hoi
+  thoai). services/zaloDangNhapService.js, bang zalo_otp: ma bam, 5 phut, sai 5 lan, gui lai >= 60s,
+  5 lan/so/gio, 10 lan/IP/gio; khong tiet lo ten Zalo cua so nguoi khac. vi/en/ja.
+- Test: 1 don vi + 1 tich hop dung API Zalo GIA (khong goi Zalo that); npm test 53/53. Da thu Zalo that:
+  tao duoc ma QR dang nhap (khong quet). Chua thu nhan/gui tin that - can chu du an quet QR.
+
+[30/11] Dang nhap bang Zalo cho khach - them cach QUET MA QR (giu cach nhap SDT + ma OTP)
+- Trang /login: khoi Zalo co 2 tab "Quet ma QR" / "So dien thoai".
+- QR: trang tao ma ngan BDxxxxx (5 phut; token bi mat nam trong PHIEN, bang zalo_dn_qr luu dang bam)
+  + anh QR mo khung chat Zalo nha hang (https://zalo.me/<so Zalo nha hang lay tu ho so tai khoan>);
+  khach quet bang app Zalo, gui ma -> listener nhan ma tu uid X (khong luu vao hoi thoai, tra loi xac nhan)
+  -> trinh duyet hoi moi 2s: uid da co tai khoan -> dang nhap thang; chua -> nhap SDT, xac minh
+  findUser(SDT).uid === X (khong can OTP) hoac "Bo qua" (tai khoan Zalo chua co so, ZL_...).
+- KHONG dung kieu khach quet QR de may chu dang nhap vao Zalo cua khach (= chiem phien tai khoan khach).
+- Test tich hop moi (api gia): ma viet thuong / co dau cach van nhan, so cua Zalo khac bi tu choi,
+  ma dung mot lan, ma sai duoc tra loi, lan 2 dang nhap thang. npm test 54/54.
+
+[30/11] Thanh tren khu nhan vien - khung tai khoan
+- Loi: khung ten luon hien "Nhan vien" / chu "N" vi header doc bien `staffName` ma da so route khong truyen.
+  Nay lay ten tu hoSo.ten -> session.staffName; dong duoi la chuc danh · bo phan.
+- Bam vao ten -> menu: Ho so & tuy chinh, Doi mat khau (#doi-mat-khau tren trang ho so), Lich lam viec,
+  Cham cong, Xin nghi phep, Thong bao, Dang xuat (bo nut dang xuat le ben canh). Dong bang Esc / bam ra ngoai,
+  di chuyen bang phim mui ten, aria-haspopup/expanded.
+- .topbar them position:relative + z-index:1030 (backdrop-filter tao stacking context -> menu bi the noi dung de).
+
+[30/11] Zalo - khach hoi tren WEBSITE: khi nhan vien tra loi khach da lien ket Zalo, tin Zalo trich kem toi da 3 cau hoi web (tin khach kenh NULL sau tin cuoi da di qua Zalo, cat ~140 ky tu, anh/tep ghi [Anh]/[Tep]) dang 'Ban hoi tren website: ... Nha hang tra loi: ...'; moi cau chi trich mot lan. Trang chat nhan vien: nhan Web / Zalo tren tin khach, ghi chu 'Da kem N cau hoi'. Test tich hop moi; npm test 55/55.
+
+[30/11] Zalo - tin khach nhan tren WEBSITE ve Zalo nha hang: moi tin khach gui o /chat duoc chuyen ban sao vao 'Cloud cua toi' cua Zalo nha hang (chi dien thoai nha hang thay, khach khong nhan) kem the [KH#id], ten, SDT (an so tam QR_/ZL_). Chu nha hang bam giu -> Tra loi trong Cloud -> listener doc the trong tin duoc trich -> luu tin nhan vien vao hoi thoai, day realtime len web cua khach, gui toi Zalo khach neu da lien ket (chong luu trung theo msgId). Tin Cloud khong phai tra loi bi bo qua; khong bao gio tao 'khach' cho chinh Zalo nha hang. Cong tac bat/tat o /staff/zalo (cau_hinh zalo.chuyen_tin_web, mac dinh bat). Test tich hop moi; npm test 56/56.
+
+[30/11] TACH HAI HOP THU: "Chat voi khach hang" (website) va "Zalo nha hang"
+- engagementService: getConversation / getMessagesForCustomer / markAsRead / getChatCustomers nhan tham so
+  kenh ('web' mac dinh = kenh NULL; 'zalo' = kenh 'zalo'). Khach tren website (/chat) chi thay tin web.
+- Chat website: nhan vien tra loi CHI vao khung chat website, khong gui sang Zalo nua (bo trich cau hoi web).
+- Hop thu moi /staff/zalo/chat (Quay, Phuc vu, Quan ly; menu "Zalo nha hang"): dung chung views/staff/chat.ejs
+  (kenhZalo); tin Zalo den phat 'zalo:tin' / 'zalo:hoi-thoai' vao staff_room (khong vao phong chat web cua khach);
+  nhan vien gui -> nhanVienGuiZalo: gui Zalo truoc, thanh cong moi luu (kenh zalo, zalo_msg_id), loi -> bao,
+  khong luu tin ma. Canh bao khi Zalo nha hang mat ket noi.
+- Tra loi tu "Cloud cua toi" cho tin website -> chi ve khung chat website.
+- Emoji: CSDL dung utf8 3 byte (config/db charset utf8, bang chat utf8) -> emoji luu thanh ky tu rac. Tam thoi
+  bo ky tu 4 byte khoi noi dung / ten Zalo truoc khi luu (bo4Byte); preview danh sach bo bieu tuong trong SQL.
+  Ho tro emoji day du can chuyen ket noi + cac bang sang utf8mb4 (viec toan he thong, chua lam).
+- Da chay that: Zalo nha hang "Duc Bao" ket noi, nhan tin chu / tep (.pptx) cua 2 khach, khach Tuyet Trinh dang
+  nhap website bang Zalo. Test: thay test trich cau hoi bang test tach kenh; npm test 56/56.

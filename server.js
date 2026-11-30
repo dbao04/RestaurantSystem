@@ -430,6 +430,9 @@ app.use('/', require('./routes/kds')(io));
 app.use('/', require('./routes/toChuc'));
 // Cham cong bang khuon mat (kiosk 1:N, ca nhan 1:1, quan ly).
 app.use('/', require('./routes/khuonMat'));
+// Zalo ca nhan cua nha hang: ket noi QR, chat hai chieu, khach dang nhap bang Zalo.
+app.use((req, res, next) => { res.locals.zaloSanSang = require('./services/zaloCaNhanService').daKetNoi(); next(); });
+app.use('/', require('./routes/zalo'));
 // Quan ly bang cham cong: xem theo ngay, sua sai sot (co kiem toan).
 app.use('/', require('./routes/chamCong'));
 // Cham cong bang dien thoai: /cham-cong/ - giao dien mot cot, cai duoc ra man
@@ -480,6 +483,8 @@ app.use('/', require('./routes/baoCaoPhucVu'));
 // Gan trung tam thoi gian thuc. Phai goi SAU io.engine.use(sessionMiddleware)
 // de socket doc duoc phien dang nhap.
 realtime.khoiTao(io);
+// Dang nhap lai Zalo nha hang bang phien da luu (neu co) - loi chi lam mat kenh Zalo.
+require('./services/zaloCaNhanService').khoiDong(io).catch((e) => console.error('[zalo] khoi dong:', e.message));
 
 /*
   Vong quet nen cua module dat ban.
@@ -1714,6 +1719,11 @@ app.post('/chat/send', requireLogin, (req, res, next) => {
 
     // Emit real-time message
     io.to(`room_${userId}`).emit('new-message', payload);
+    // Danh sach hoi thoai cua nhan vien cap nhat ngay (ke ca khi dang mo khach khac).
+    io.to('staff_room').emit('chat:hoi-thoai', { id_kh: userId, kenh: 'web', nguoi_gui: 'khach', xem_truoc: noi_dung || (tep ? tep.ten_file : '') });
+    // Ban sao toi Zalo nha hang ("Cloud cua toi") - chu nha hang doc va tra loi ngay tren Zalo.
+    require('./services/zaloCaNhanService').chuyenTinWeb(userId, { ten: req.session.username, sdt: req.session.usersdt, noiDung: noi_dung, tep })
+      .catch((e) => console.error('[zalo] chuyen tin web:', e.message));
 
     if (req.xhr || (req.headers.accept && req.headers.accept.indexOf('json') > -1)) {
       return res.json({ success: true, message: payload });
@@ -2519,6 +2529,44 @@ app.get('/staff/chat/:id_kh', requireRole(['Quay', 'Phuc vu', 'Quan ly']), async
   } catch (err) {
     console.error(err);
     res.status(500).send('Server Error');
+  }
+});
+
+// ---- Hop thu "Zalo nha hang": hoi thoai khach nhan toi Zalo nha hang, tra loi -> Zalo cua khach.
+const ROLE_CHAT = ['Quay', 'Phuc vu', 'Quan ly'];
+async function veHopZalo(req, res, idKh) {
+  const zl = require('./services/zaloCaNhanService');
+  await zl.damBaoCauTruc();
+  const db = require('./config/db');
+  const [customers, messages, custRows] = await Promise.all([
+    engagementService.getChatCustomers('zalo'),
+    idKh ? engagementService.getMessagesForCustomer(idKh, 'zalo') : [],
+    idKh ? db.query('SELECT k.*, z.ten_zalo, z.avatar AS avatar_zalo FROM khach_hang k LEFT JOIN zalo_lien_ket z ON z.id_kh = k.id WHERE k.id = ?', [idKh]) : [[[]]],
+  ]);
+  if (idKh) await engagementService.markAsRead(idKh, 'khach', 'zalo');
+  res.render('staff/chat', {
+    title: 'Zalo nhà hàng', customers, kenhZalo: true, zaloKetNoi: zl.daKetNoi(), zaloTT: zl.trangThaiCongKhai(),
+    selectedCustomer: idKh ? custRows[0][0] || null : null, selectedId: idKh ? Number(idKh) : null, messages,
+    unread: await personnelService.countUnread(req.session.staffId), activePage: 'zalo-chat',
+  });
+}
+app.get('/staff/zalo/chat', requireRole(ROLE_CHAT), (req, res, next) => veHopZalo(req, res, null).catch(next));
+app.get('/staff/zalo/chat/:id_kh', requireRole(ROLE_CHAT), (req, res, next) => {
+  if (!/^\d+$/.test(req.params.id_kh)) return next();
+  veHopZalo(req, res, Number(req.params.id_kh)).catch(next);
+});
+app.post('/staff/zalo/chat/send', requireRole(ROLE_CHAT), (req, res, next) => {
+  uploadChat.single('tep_dinh_kem')(req, res, (err) => (err ? res.status(400).json({ success: false, message: err.message || 'Lỗi tải tệp lên' }) : next()));
+}, async (req, res) => {
+  const idKh = Number(req.body && req.body.id_kh);
+  const noiDung = String((req.body && req.body.noi_dung) || '').trim();
+  const tep = layThongTinTepChat(req.file);
+  if (!idKh || (!noiDung && !tep)) return res.status(400).json({ success: false, message: 'Thiếu nội dung hoặc tệp đính kèm' });
+  try {
+    const payload = await require('./services/zaloCaNhanService').nhanVienGuiZalo(idKh, req.session.staffId, req.session.staffName, noiDung, tep);
+    res.json({ success: true, message: payload });
+  } catch (e) {
+    res.status(400).json({ success: false, message: e.message });
   }
 });
 

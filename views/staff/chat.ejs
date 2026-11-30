@@ -1,5 +1,8 @@
 <%
-  var activePage = 'chat';
+  // Mot giao dien cho HAI hop thu: chat website (/staff/chat) va "Zalo nha hang" (/staff/zalo/chat).
+  var Z = typeof kenhZalo !== 'undefined' && kenhZalo;
+  var BASE = Z ? '/staff/zalo/chat' : '/staff/chat';
+  var activePage = Z ? 'zalo-chat' : 'chat';
   var staffName = session.staffName || 'Nhân viên';
   var unreadCount = unread || 0;
 
@@ -72,6 +75,10 @@
   .ct-dong { display: flex; gap: .5rem; margin-bottom: .55rem; align-items: flex-end; }
   .ct-dong.toi { justify-content: flex-end; }
   .ct-dong .ct-ava { width: 30px; height: 30px; font-size: .78rem; }
+  .ct-zl { display: inline-flex; align-items: center; gap: .2rem; font-size: .66rem; font-weight: 800; letter-spacing: .02em; color: #fff; background: #0068ff; border-radius: 999px; padding: .05rem .4rem; vertical-align: middle; }
+  .ct-bong .ct-zl { margin-right: .35rem; font-size: .6rem; }
+  .ct-zl--web { background: #8a7d70; }
+  .ct-canh-zl { margin: .4rem 1rem 0; font-size: .8rem; color: #8a5a00; background: #fff6e0; border: 1px solid #f3dfa6; border-radius: 10px; padding: .35rem .6rem; }
   .ct-bong { max-width: min(72%, 560px); padding: .6rem .85rem .45rem; border-radius: 18px; font-size: .9rem; line-height: 1.45; box-shadow: 0 1px 1px rgba(60,40,20,.06); }
   .ct-dong.khach .ct-bong { background: #fff; color: var(--ct-chu); border: 1px solid #eee4d6; border-bottom-left-radius: 6px; }
   .ct-dong.toi .ct-bong { background: linear-gradient(150deg, #3a2419, #2b1a12); color: #f7efe3; border-bottom-right-radius: 6px; }
@@ -128,8 +135,13 @@
 
 <div class="ct-dau-trang">
   <div>
+    <% if (Z) { %>
+    <h1><span class="ct-zl" style="font-size:.9rem;vertical-align:middle">Zalo</span> Zalo nhà hàng</h1>
+    <p>Hội thoại khách nhắn tới Zalo của nhà hàng<%= (typeof zaloTT !== 'undefined' && zaloTT.ten) ? ' (' + zaloTT.ten + ')' : '' %>. Trả lời ở đây → tin tới thẳng Zalo của khách, đồng bộ hai chiều.</p>
+    <% } else { %>
     <h1>Chat với khách hàng</h1>
-    <p>Trả lời tin nhắn khách gửi từ trang web. Tin mới hiện ngay, không cần tải lại trang.</p>
+    <p>Trả lời tin nhắn khách gửi từ trang web. Tin trả lời chỉ hiện trong khung chat website, không gửi qua Zalo.</p>
+    <% } %>
   </div>
   <% if (tongChuaDoc > 0) { %><span class="ct-tong"><i class="fas fa-envelope"></i> Chưa đọc <b><%= tongChuaDoc %></b></span><% } %>
 </div>
@@ -147,7 +159,7 @@
     <div class="ct-ds__than" id="ct-ds">
       <% if (customers && customers.length > 0) { %>
         <% customers.forEach(function (c) { var moi = Number(c.unread) > 0; %>
-          <a href="/staff/chat/<%= c.id %>" class="ct-kh <%= selectedId == c.id ? 'is-on' : '' %> <%= moi && selectedId != c.id ? 'co-moi' : '' %>"
+          <a href="<%= BASE %>/<%= c.id %>" class="ct-kh <%= selectedId == c.id ? 'is-on' : '' %> <%= moi && selectedId != c.id ? 'co-moi' : '' %>"
              data-tim="<%= (String(c.ten || '') + ' ' + String(c.sodienthoai || '')).toLowerCase() %>">
             <span class="ct-ava" style="background:<%= mauCua(c.ten) %>"><%= chuDau(c.ten) %></span>
             <span class="ct-kh__giua">
@@ -167,16 +179,17 @@
   <section class="ct-hoi">
     <% if (selectedCustomer) { %>
       <div class="ct-hoi__dau">
-        <a href="/staff/chat" class="ct-icon ct-lui" title="Quay lại danh sách" aria-label="Quay lại danh sách"><i class="fas fa-arrow-left"></i></a>
+        <a href="<%= BASE %>" class="ct-icon ct-lui" title="Quay lại danh sách" aria-label="Quay lại danh sách"><i class="fas fa-arrow-left"></i></a>
         <span class="ct-ava ct-ava--lon" style="background:<%= mauCua(selectedCustomer.ten) %>"><%= chuDau(selectedCustomer.ten) %></span>
         <div style="min-width:0">
-          <div class="ct-hoi__ten"><%= selectedCustomer.ten %></div>
+          <div class="ct-hoi__ten"><%= selectedCustomer.ten %><% if (Z) { %> <span class="ct-zl" title="Tin trả lời được gửi tới Zalo của khách">Zalo</span><% } %></div>
           <div class="ct-hoi__phu"><i class="fas fa-phone-alt" style="font-size:.7rem"></i> <%= selectedCustomer.sodienthoai || 'Chưa có số' %><% if (selectedCustomer.email) { %> · <%= selectedCustomer.email %><% } %></div>
         </div>
         <div class="ct-hoi__nut">
           <% if (selectedCustomer.sodienthoai) { %><a class="ct-icon" href="tel:<%= selectedCustomer.sodienthoai %>" title="Gọi cho khách"><i class="fas fa-phone"></i></a><% } %>        </div>
       </div>
 
+      <% if (Z && typeof zaloKetNoi !== 'undefined' && !zaloKetNoi) { %><div class="ct-canh-zl"><i class="fas fa-triangle-exclamation"></i> Zalo nhà hàng đang mất kết nối – chưa gửi được tin. Quản lý vào <a href="/staff/zalo">Kết nối Zalo</a> để quét QR lại.</div><% } %>
       <div class="ct-tin" id="chat-box">
         <% if (messages && messages.length > 0) { var ngayTruoc = null; %>
           <% messages.forEach(function (m) { var k = khoaNgay(m.thoigian); var laKhach = m.nguoi_gui === 'khach'; %>
@@ -216,7 +229,7 @@
           <small id="staff-file-size"></small>
           <button type="button" id="staff-file-remove" title="Gỡ tệp" aria-label="Gỡ tệp">&times;</button>
         </div>
-        <form action="/staff/chat/send" method="POST" enctype="multipart/form-data" class="ct-o">
+        <form action="<%= BASE %>/send" method="POST" enctype="multipart/form-data" class="ct-o">
           <input type="hidden" name="id_kh" value="<%= selectedCustomer.id %>">
           <input type="file" id="staff-input-img" accept="image/*" hidden>
           <input type="file" id="staff-input-file" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip,.rar,image/*" hidden>
@@ -241,12 +254,15 @@
 <script>
   const socket = io();
   const selectedCustomerId = '<%= selectedId %>';
+  const KENH_ZALO = <%= Z ? 'true' : 'false' %>;
+  const BASE = '<%= BASE %>';
   const TEN_KH = <%- JSON.stringify(selectedCustomer ? selectedCustomer.ten : '').replace(/</g, '\\u003c') %>;
   const MAU_KH = '<%= selectedCustomer ? mauCua(selectedCustomer.ten) : "#b8860b" %>';
   const chatBox = document.getElementById('chat-box');
-  const chatForm = document.querySelector('form[action="/staff/chat/send"]');
+  const chatForm = document.querySelector('form[action="' + BASE + '/send"]');
 
-  if (selectedCustomerId && selectedCustomerId !== '0') socket.emit('join-room', selectedCustomerId);
+  // Chat website nghe phong cua khach; hop thu Zalo nghe kenh rieng 'zalo:tin' (staff_room).
+  if (!KENH_ZALO && selectedCustomerId && selectedCustomerId !== '0') socket.emit('join-room', selectedCustomerId);
 
   function scrollToBottom() { if (chatBox) chatBox.scrollTop = chatBox.scrollHeight; }
   scrollToBottom();
@@ -309,9 +325,9 @@
         fd.append('id_kh', idKh);
         fd.append('noi_dung', content);
         if (staffSelectedFile) fd.append('tep_dinh_kem', staffSelectedFile);
-        const response = await fetch('/staff/chat/send', { method: 'POST', headers: { Accept: 'application/json' }, body: fd });
+        const response = await fetch(BASE + '/send', { method: 'POST', headers: { Accept: 'application/json' }, body: fd });
         if (response.ok) { inputMsg.value = ''; xoaTepNhanVien(); }
-        else alert('Không gửi được tin nhắn, vui lòng thử lại.');
+        else { const j = await response.json().catch(() => ({})); alert(j.message || 'Không gửi được tin nhắn, vui lòng thử lại.'); }
       } catch (err) {
         console.error('Lỗi gửi tin nhắn (Nhân viên):', err);
         alert('Mất kết nối, tin nhắn chưa được gửi.');
@@ -323,7 +339,26 @@
   const pad = (n) => (n < 10 ? '0' : '') + n;
   const khoaNgay = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 
-  socket.on('new-message', (data) => {
+  // Tin moi o hoi thoai KHAC (web hoac Zalo) -> tai lai danh sach ben trai, giu o tim kiem.
+  let henDs = null;
+  socket.on(KENH_ZALO ? 'zalo:hoi-thoai' : 'chat:hoi-thoai', (d) => {
+    if (d && String(d.id_kh) === String(selectedCustomerId)) return;
+    clearTimeout(henDs);
+    henDs = setTimeout(async () => {
+      try {
+        const html = await (await fetch(location.pathname, { headers: { Accept: 'text/html' } })).text();
+        const moi = new DOMParser().parseFromString(html, 'text/html').getElementById('ct-ds');
+        const cu = document.getElementById('ct-ds');
+        if (moi && cu) {
+          cu.innerHTML = moi.innerHTML;
+          const tim = document.getElementById('ct-tim');
+          if (tim && tim.value) tim.dispatchEvent(new Event('input'));
+        }
+      } catch (_) { /* giu danh sach cu */ }
+    }, 400);
+  });
+
+  socket.on(KENH_ZALO ? 'zalo:tin' : 'new-message', (data) => {
     if (!chatBox) return;
     if (data.id_kh && String(data.id_kh) !== String(selectedCustomerId)) return;
     const laKhach = data.nguoi_gui !== 'nhanvien';
@@ -355,7 +390,8 @@
       }
     }
     if (data.noi_dung) bong.appendChild(taoThe('div', 'ct-bong__chu', data.noi_dung));
-    bong.appendChild(taoThe('span', 'ct-bong__gio', pad(gio.getHours()) + ':' + pad(gio.getMinutes())));
+    const gioEl = taoThe('span', 'ct-bong__gio', pad(gio.getHours()) + ':' + pad(gio.getMinutes()));
+    bong.appendChild(gioEl);
     dong.appendChild(bong);
     chatBox.appendChild(dong);
     scrollToBottom();

@@ -1896,3 +1896,196 @@ test('bang gia NCC + tro ly lap phieu: gia lay tu bang gia, gom theo NCC, chan N
     await db.query('DELETE FROM nha_cung_cap WHERE id_ncc IN (?, ?)', [a, b]);
   }
 });
+
+test('zalo ca nhan (api gia): tin den tao khach tam, tin di toi uid, dang nhap OTP gop tai khoan tam', async () => {
+  const z = require('../services/zaloCaNhanService');
+  const dn = require('../services/zaloDangNhapService');
+  const SDT = '0999000111', UID = '999000000000000001';
+  const [[co]] = await db.query('SELECT id FROM khach_hang WHERE sodienthoai = ?', [SDT]);
+  assert.ok(!co, 'so kiem thu khong duoc trung khach that');
+  const daGui = [];
+  const apiGia = {
+    getUserInfo: async () => ({ changed_profiles: { [UID]: { displayName: 'Khách Zalo Kiểm Thử', avatar: 'https://a/b.jpg', phoneNumber: '' } } }),
+    sendMessage: async (msg, uid) => { daGui.push({ msg, uid }); return { message: { msgId: 7000 + daGui.length }, attachment: [] }; },
+    findUser: async (sdt) => (sdt === SDT ? { uid: UID, display_name: 'Khách Zalo Kiểm Thử', avatar: 'https://a/b.jpg' } : null),
+  };
+  z._datApiGia(apiGia);
+  let idTam = null;
+  try {
+    // 1. Khach nhan Zalo lan dau -> tao khach tam "ZL_", luu tin kenh zalo.
+    await z.xuLyTinDen({ type: 0, threadId: UID, isSelf: false, data: { msgId: '880001', content: 'Cho mình đặt bàn tối nay', dName: 'Khách Zalo Kiểm Thử', ts: String(Date.now()) } });
+    idTam = (await db.query('SELECT id_kh FROM zalo_lien_ket WHERE zalo_uid = ?', [UID]))[0][0].id_kh;
+    const [[kh]] = await db.query('SELECT ten, sodienthoai FROM khach_hang WHERE id = ?', [idTam]);
+    assert.match(kh.sodienthoai, /^ZL_/);
+    assert.equal(kh.ten, 'Khách Zalo Kiểm Thử');
+    // Cung msgId gui lai -> khong luu trung.
+    await z.xuLyTinDen({ type: 0, threadId: UID, isSelf: false, data: { msgId: '880001', content: 'Cho mình đặt bàn tối nay', ts: String(Date.now()) } });
+    let [[dem]] = await db.query("SELECT COUNT(*) n FROM chat WHERE id_kh = ? AND kenh = 'zalo'", [idTam]);
+    assert.equal(Number(dem.n), 1);
+    // Tin nhom bi bo qua.
+    await z.xuLyTinDen({ type: 1, threadId: 'nhom1', isSelf: false, data: { msgId: '880002', content: 'tin nhom' } });
+
+    // 2. Nhan vien tra loi -> gui toi dung uid, ghi zalo_msg_id.
+    const idChat = await require('../services/engagementService').sendMessage(idTam, null, 'Dạ nhà hàng còn bàn ạ', 'nhanvien');
+    const kq = await z.guiChoKhach(idTam, 'Dạ nhà hàng còn bàn ạ', null, idChat);
+    assert.equal(kq.gui, true);
+    assert.equal(daGui[0].uid, UID);
+    const [[c]] = await db.query('SELECT kenh, zalo_msg_id FROM chat WHERE id_chat = ?', [idChat]);
+    assert.equal(c.kenh, 'zalo');
+    assert.equal(c.zalo_msg_id, '7001');
+    assert.equal((await z.guiChoKhach(999999999, 'x')).gui, false, 'khach chua lien ket -> khong gui');
+
+    // 3. Dang nhap bang Zalo: ma gui toi Zalo cua so do; sai ma bi chan; dung ma -> nang khach tam len so that.
+    await assert.rejects(dn.guiMa('0999000222', 'ip-kiem-thu'), /Không tìm thấy Zalo/);
+    const g = await dn.guiMa(SDT, 'ip-kiem-thu');
+    assert.equal(g.sdt_an, '099****111');
+    const tinMa = daGui[daGui.length - 1];
+    assert.equal(tinMa.uid, UID);
+    const ma = /(\d{6})/.exec(tinMa.msg)[1];
+    await assert.rejects(dn.guiMa(SDT, 'ip-kiem-thu'), /chờ \d+ giây/, 'gui lai qua nhanh bi chan');
+    await assert.rejects(dn.xacNhan(SDT, ma === '000000' ? '111111' : '000000'), /không đúng/);
+    const khach = await dn.xacNhan(SDT, ma);
+    assert.equal(khach.id, idTam, 'dung lai tai khoan tam, khong tao trung');
+    assert.equal(khach.sodienthoai, SDT);
+    await assert.rejects(dn.xacNhan(SDT, ma), /hết hạn|chưa được gửi/, 'ma chi dung mot lan');
+    [[dem]] = await db.query('SELECT COUNT(*) n FROM chat WHERE id_kh = ?', [idTam]);
+    assert.equal(Number(dem.n), 2, 'hoi thoai Zalo truoc do van con');
+  } finally {
+    z._datApiGia(null, 'chua_ket_noi');
+    await db.query('DELETE FROM zalo_otp WHERE sdt IN (?, ?)', [SDT, '0999000222']);
+    await db.query('DELETE FROM zalo_lien_ket WHERE zalo_uid = ?', [UID]);
+    if (idTam) {
+      await db.query('DELETE FROM chat WHERE id_kh = ?', [idTam]);
+      await db.query('DELETE FROM khach_hang WHERE id = ?', [idTam]);
+    }
+  }
+});
+
+test('zalo dang nhap bang QR (api gia): khach gui ma -> doi chieu SDT theo uid -> lan sau dang nhap thang', async () => {
+  const z = require('../services/zaloCaNhanService');
+  const dn = require('../services/zaloDangNhapService');
+  const SDT = '0999000333', UID = '999000000000000003', UID_KHAC = '999000000000000004';
+  const [[co]] = await db.query('SELECT id FROM khach_hang WHERE sodienthoai = ?', [SDT]);
+  assert.ok(!co, 'so kiem thu khong duoc trung khach that');
+  const daGui = [];
+  z._datApiGia({
+    getUserInfo: async () => ({ changed_profiles: {} }),
+    sendMessage: async (msg, uid) => { daGui.push({ msg, uid }); return { message: { msgId: 9000 + daGui.length }, attachment: [] }; },
+    findUser: async (s) => (s === SDT ? { uid: UID, display_name: 'Khách QR Kiểm Thử' } : s === '0999000444' ? { uid: UID_KHAC, display_name: 'Người khác' } : null),
+  });
+  const maTao = [];
+  let idKh = null;
+  try {
+    // Tin binh thuong khong phai ma -> khong bi chan.
+    assert.equal(await dn.xuLyTinMa(UID, 'Xin chào nhà hàng', null), false);
+    // Lan 1: chua co tai khoan -> can SDT.
+    const q1 = await dn.taoMaQR('ip-kiem-thu-qr');
+    maTao.push(q1.ma);
+    assert.match(q1.ma, /^BD[A-Z2-9]{5}$/);
+    assert.equal((await dn.trangThaiQR(q1.token)).trang_thai, 'cho');
+    assert.equal(await dn.xuLyTinMa(UID, `mã của tôi: ${q1.ma.slice(0, 2)} ${q1.ma.slice(2).toLowerCase()}`, 'Khách QR Kiểm Thử'), true, 'nhan ma ke ca viet thuong / co khoang trang');
+    assert.match(daGui[daGui.length - 1].msg, /Đã nhận mã/);
+    assert.equal(daGui[daGui.length - 1].uid, UID);
+    const t1 = await dn.trangThaiQR(q1.token);
+    assert.equal(t1.trang_thai, 'can_sdt');
+    await assert.rejects(dn.hoanTatQR(q1.token, { sdt: '0999000444' }), /không phải số của tài khoản Zalo/, 'so cua Zalo khac bi tu choi');
+    const kh = await dn.hoanTatQR(q1.token, { sdt: SDT });
+    idKh = kh.id;
+    assert.equal(kh.sodienthoai, SDT);
+    await assert.rejects(dn.trangThaiQR(q1.token), /đã được dùng/, 'ma chi dung mot lan');
+    // Ma sai / het han -> tra loi khach, khong dang nhap.
+    assert.equal(await dn.xuLyTinMa(UID, 'BDZZZZZ', null), true);
+    assert.match(daGui[daGui.length - 1].msg, /không đúng hoặc đã hết hạn/);
+    // Lan 2: uid da lien ket -> quet xong la dang nhap thang.
+    const q2 = await dn.taoMaQR('ip-kiem-thu-qr');
+    maTao.push(q2.ma);
+    await dn.xuLyTinMa(UID, q2.ma, null);
+    const t2 = await dn.trangThaiQR(q2.token);
+    assert.equal(t2.trang_thai, 'xong');
+    assert.equal(t2.khach.id, idKh);
+  } finally {
+    z._datApiGia(null, 'chua_ket_noi');
+    if (maTao.length) await db.query('DELETE FROM zalo_dn_qr WHERE ma IN (?)', [maTao]);
+    await db.query('DELETE FROM zalo_lien_ket WHERE zalo_uid IN (?, ?)', [UID, UID_KHAC]);
+    if (idKh) { await db.query('DELETE FROM chat WHERE id_kh = ?', [idKh]); await db.query('DELETE FROM khach_hang WHERE id = ?', [idKh]); }
+  }
+});
+
+test('zalo: tin khach nhan tren website -> chuyen vao Cloud Zalo nha hang; tra loi trich dan trong Cloud -> ve khach', async () => {
+  const z = require('../services/zaloCaNhanService');
+  const OWN = '999000000000000099';
+  const daGui = [];
+  z._datApiGia({
+    getUserInfo: async () => ({ changed_profiles: {} }),
+    sendMessage: async (msg, uid) => { daGui.push({ msg: typeof msg === 'string' ? msg : msg.msg, uid }); return { message: { msgId: 9700 + daGui.length }, attachment: [] }; },
+  }, 'da_ket_noi', OWN);
+  const [[kh]] = await db.query("SELECT id, ten FROM khach_hang WHERE sodienthoai LIKE 'QR\_%' LIMIT 1");
+  const truoc = (await db.query('SELECT COALESCE(MAX(id_chat),0) m FROM chat WHERE id_kh = ?', [kh.id]))[0][0].m;
+  const [[ch]] = await db.query("SELECT gia_tri FROM cau_hinh WHERE khoa = 'zalo.chuyen_tin_web'");
+  try {
+    await z.datChuyenTinWeb(true);
+    const kq = await z.chuyenTinWeb(kh.id, { ten: kh.ten, sdt: 'QR_abc', noiDung: 'Cho mình hỏi giờ mở cửa?' });
+    assert.equal(kq.chuyen, true);
+    const tin = daGui[daGui.length - 1];
+    assert.equal(tin.uid, OWN, 'gui vao Cloud cua chinh Zalo nha hang, khong gui khach');
+    assert.match(tin.msg, new RegExp(`\[KH#${kh.id}\]`));
+    assert.doesNotMatch(tin.msg, /QR_abc/, 'khong hien so tam');
+    // Tin trong Cloud khong phai tra loi -> bo qua, khong tao khach cho chinh nha hang.
+    await z.xuLyTinDen({ type: 0, threadId: OWN, isSelf: true, data: { msgId: 'c1', content: 'ghi chú riêng' } });
+    const [[lk]] = await db.query('SELECT COUNT(*) n FROM zalo_lien_ket WHERE zalo_uid = ?', [OWN]);
+    assert.equal(Number(lk.n), 0);
+    // Chu nha hang Tra loi tin chuyen tiep -> thanh tin nhan vien trong hoi thoai khach.
+    await z.xuLyTinDen({ type: 0, threadId: OWN, isSelf: true, data: { msgId: 'c2', content: 'Dạ 10h sáng tới 22h ạ', quote: { msg: tin.msg } } });
+    await z.xuLyTinDen({ type: 0, threadId: OWN, isSelf: true, data: { msgId: 'c2', content: 'Dạ 10h sáng tới 22h ạ', quote: { msg: tin.msg } } });
+    const [moi] = await db.query('SELECT noi_dung, nguoi_gui FROM chat WHERE id_kh = ? AND id_chat > ?', [kh.id, truoc]);
+    assert.equal(moi.length, 1, 'tra loi duoc luu mot lan');
+    assert.equal(moi[0].nguoi_gui, 'nhanvien');
+    assert.equal(moi[0].noi_dung, 'Dạ 10h sáng tới 22h ạ');
+    // Tat -> khong chuyen.
+    await z.datChuyenTinWeb(false);
+    assert.equal((await z.chuyenTinWeb(kh.id, { noiDung: 'x' })).chuyen, false);
+  } finally {
+    z._datApiGia(null, 'chua_ket_noi', null);
+    await db.query('DELETE FROM chat WHERE id_kh = ? AND id_chat > ?', [kh.id, truoc]);
+    await z.datChuyenTinWeb(ch ? ch.gia_tri !== '0' : true);
+    if (ch) await db.query("UPDATE cau_hinh SET gia_tri = ? WHERE khoa = 'zalo.chuyen_tin_web'", [ch.gia_tri]);
+    else await db.query("DELETE FROM cau_hinh WHERE khoa = 'zalo.chuyen_tin_web'");
+  }
+});
+
+test('zalo: hai hop thu tach rieng - chat website khong thay tin Zalo; nhan vien tra loi o hop Zalo -> gui Zalo, loi thi khong luu', async () => {
+  const z = require('../services/zaloCaNhanService');
+  const eng = require('../services/engagementService');
+  const UID = '999000000000000006';
+  const daGui = [];
+  let hong = false;
+  z._datApiGia({
+    getUserInfo: async () => ({ changed_profiles: {} }),
+    sendMessage: async (msg, uid) => { if (hong) throw new Error('zalo loi'); daGui.push({ msg, uid }); return { message: { msgId: 9800 + daGui.length }, attachment: [] }; },
+  });
+  let idKh = null;
+  try {
+    await z.xuLyTinDen({ type: 0, threadId: UID, isSelf: false, data: { msgId: '886001', content: 'Tin qua Zalo', dName: 'Khách Hai Hộp KT' } });
+    idKh = (await db.query('SELECT id_kh FROM zalo_lien_ket WHERE zalo_uid = ?', [UID]))[0][0].id_kh;
+    await eng.sendMessage(idKh, null, 'Tin qua website', 'khach');
+    const web = await eng.getMessagesForCustomer(idKh);
+    const zl = await eng.getMessagesForCustomer(idKh, 'zalo');
+    assert.deepEqual(web.map((m) => m.noi_dung), ['Tin qua website']);
+    assert.deepEqual(zl.map((m) => m.noi_dung), ['Tin qua Zalo']);
+    assert.ok((await eng.getChatCustomers('zalo')).some((k) => k.id === idKh));
+    // Nhan vien tra loi trong hop Zalo -> gui toi uid, luu kenh zalo.
+    const p = await z.nhanVienGuiZalo(idKh, null, 'NV KT', 'Dạ nhà hàng nghe ạ');
+    assert.equal(daGui[daGui.length - 1].uid, UID);
+    assert.equal(p.kenh, 'zalo');
+    assert.equal((await eng.getMessagesForCustomer(idKh, 'zalo')).length, 2);
+    assert.equal((await eng.getMessagesForCustomer(idKh)).length, 1, 'chat website khong co tin Zalo');
+    // Zalo loi -> bao loi, khong luu tin "ma" vao hoi thoai.
+    hong = true;
+    await assert.rejects(z.nhanVienGuiZalo(idKh, null, 'NV KT', 'tin se loi'), /Zalo không gửi được/);
+    assert.equal((await eng.getMessagesForCustomer(idKh, 'zalo')).length, 2);
+  } finally {
+    z._datApiGia(null, 'chua_ket_noi');
+    await db.query('DELETE FROM zalo_lien_ket WHERE zalo_uid = ?', [UID]);
+    if (idKh) { await db.query('DELETE FROM chat WHERE id_kh = ?', [idKh]); await db.query('DELETE FROM khach_hang WHERE id = ?', [idKh]); }
+  }
+});

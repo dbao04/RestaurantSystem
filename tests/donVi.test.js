@@ -250,3 +250,20 @@ test('nha cung cap: chon noi re nhat dat muc dat toi thieu, phan nhom mat hang',
   assert.equal(nhomCua('Thịt bò'), 'thit');
   assert.equal(nhomCua('Nước mắm'), 'kho');
 });
+
+test('zalo: ma hoa phien, chuan hoa so dien thoai, doc noi dung tin', () => {
+  process.env.SESSION_SECRET = process.env.SESSION_SECRET || 'bi-mat-kiem-thu';
+  const z = require('../services/zaloCaNhanService');
+  const s = z.maHoa({ imei: 'abc', cookie: [{ name: 'x', value: 'y' }] });
+  assert.ok(s && !s.includes('abc'), 'phien da ma hoa');
+  assert.deepEqual(z.giaiMa(s).imei, 'abc');
+  const p = s.split('.'); p[2] = Buffer.from('gia mao').toString('base64');
+  assert.equal(z.giaiMa(p.join('.')), null, 'sua chuoi -> khong giai ma duoc');
+  assert.equal(z.chuanSdt('+84 912 345 678'), '0912345678');
+  assert.equal(z.chuanSdt('84912345678'), '0912345678');
+  assert.equal(z.chuanSdt('12345'), null);
+  assert.deepEqual(z.docNoiDung({ content: 'xin chao' }), { noi_dung: 'xin chao', tep: null });
+  const anh = z.docNoiDung({ msgType: 'chat.photo', content: { href: 'https://zalo/x.jpg', title: '' } });
+  assert.equal(anh.tep.loai_file, 'image');
+  assert.equal(z.docNoiDung({ msgType: 'chat.sticker', content: {} }).noi_dung, '[Nhãn dán Zalo]');
+});
