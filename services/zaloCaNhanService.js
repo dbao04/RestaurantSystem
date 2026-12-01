@@ -53,9 +53,16 @@ async function damBaoCauTruc() {
       cap_nhat_luc TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       UNIQUE KEY uq_kh (id_kh)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
-  await db.query('ALTER TABLE chat ADD COLUMN IF NOT EXISTS kenh VARCHAR(10) NULL');
-  await db.query('ALTER TABLE chat ADD COLUMN IF NOT EXISTS zalo_msg_id VARCHAR(40) NULL');
-  await db.query('ALTER TABLE chat ADD INDEX IF NOT EXISTS idx_zalo_msg (zalo_msg_id)');
+  // "ADD COLUMN / INDEX IF NOT EXISTS" chi MariaDB hieu - MySQL (Railway) bao loi cu phap,
+  // nen hoi information_schema truoc roi moi ALTER.
+  const [cot] = await db.query(
+    "SELECT COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'chat'");
+  const coCot = new Set(cot.map((r) => r.c));
+  if (!coCot.has('kenh')) await db.query('ALTER TABLE chat ADD COLUMN kenh VARCHAR(10) NULL');
+  if (!coCot.has('zalo_msg_id')) await db.query('ALTER TABLE chat ADD COLUMN zalo_msg_id VARCHAR(40) NULL');
+  const [cm] = await db.query(
+    "SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'chat' AND INDEX_NAME = 'idx_zalo_msg' LIMIT 1");
+  if (!cm.length) await db.query('ALTER TABLE chat ADD INDEX idx_zalo_msg (zalo_msg_id)');
   daDamBao = true;
 }
 

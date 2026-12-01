@@ -42,6 +42,8 @@ const db = mysql.createPool({
     return next();
   },
 });
+// Cung che do SQL giong MariaDB nhu pool chung (config/db.js).
+db.on('connection', (c) => { c.query(require('../config/db').SQL_MODE, () => {}); });
 
 // ==========================================================================
 // THIET LAP

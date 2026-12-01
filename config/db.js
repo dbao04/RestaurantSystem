@@ -32,5 +32,15 @@ pool.pool.on('connection', (conn) => {
   });
 });
 
+/*
+  CHE DO SQL GIONG MARIADB. Ma nguon viet va chay tren MariaDB 10.4 (sql_mode khong
+  co ONLY_FULL_GROUP_BY / STRICT). MySQL 8+ (Railway) mac dinh bat ca hai -> cac
+  truy van GROUP BY lay cot khong gom nhom va lenh INSERT thieu cot se LOI tren host
+  du chay tot tren may. Dat lai che do cho moi ket noi de hai noi chay nhu nhau.
+*/
+const SQL_MODE = "SET SESSION sql_mode = 'IGNORE_SPACE,NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION'";
+pool.on('connection', (c) => { c.query(SQL_MODE, () => {}); });
+pool.SQL_MODE = SQL_MODE;
+
 module.exports = pool;
 
