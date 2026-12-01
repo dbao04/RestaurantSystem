@@ -121,7 +121,7 @@
 <% if (!trangThai || trangThai.ket_noi === false) { %>
   <div class="km-alert km-alert--warn">
     <i class="fas fa-triangle-exclamation" style="font-size: 1.1rem;"></i>
-    <div><strong>Dịch vụ nhận diện (Python ML Service) chưa bật.</strong> Danh sách mẫu vẫn xem được nhưng chưa thực hiện quét nhận diện tự động hoặc đăng ký mới qua webcam được.</div>
+    <div><strong>Dịch vụ nhận diện (Python ML Service) chưa bật.</strong> Danh sách mẫu vẫn xem được nhưng chưa thực hiện quét nhận diện tự động hoặc đăng ký mới qua webcam được.<% if (trangThai && trangThai.loi) { %><br><small>Chi tiết: <%= trangThai.loi %></small><% } %></div>
   </div>
 <% } %>
 

@@ -25,4 +25,7 @@ COPY ml_service /app/ml_service
 RUN python -m ml_service.tai_mo_hinh || echo "[canh bao] khong tai duoc mo hinh khuon mat"
 
 # Railway cap cong qua bien PORT.
-CMD ["sh", "-c", "uvicorn ml_service.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# --host "::" (khong phai 0.0.0.0): mang noi bo *.railway.internal cua Railway co the
+# chi co IPv6; nghe 0.0.0.0 thi web Node goi vao bi tu choi -> "dich vu nhan dien chua
+# ket noi". "::" tren Linux nghe ca IPv6 lan IPv4.
+CMD ["sh", "-c", "uvicorn ml_service.main:app --host :: --port ${PORT:-8000}"]

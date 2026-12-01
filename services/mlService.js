@@ -34,12 +34,21 @@ async function layUrl() {
 async function goi(duongDan, { method = 'GET', body = null, timeout = TIMEOUT_MS } = {}) {
   const url = (await layUrl()) + duongDan;
   const huy = AbortSignal.timeout(timeout);
-  const res = await fetch(url, {
-    method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-    signal: huy,
-  });
+  let res;
+  try {
+    res = await fetch(url, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      signal: huy,
+    });
+  } catch (err) {
+    // fetch chi bao "fetch failed"; ly do that (ENOTFOUND, ECONNREFUSED, het gio...)
+    // nam o err.cause. Ghi kem dia chi de biet ngay dang goi nham dau.
+    const c = err.cause || {};
+    const lyDo = c.code || c.message || err.name || err.message;
+    throw new Error(`Khong goi duoc ML service tai ${url} (${lyDo})`);
+  }
   if (!res.ok) {
     const chiTiet = await res.text().catch(() => '');
     throw new Error(`ML service tra ve ${res.status}: ${chiTiet.slice(0, 200)}`);
@@ -218,6 +227,7 @@ const mlService = {
     try {
       return { ket_noi: true, ...(await goi('/khuon-mat/trang-thai', { timeout: 5000 })) };
     } catch (err) {
+      console.warn('[mlService] khuon mat:', err.message);
       return { ket_noi: false, san_sang: false, loi: err.message };
     }
   },

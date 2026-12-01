@@ -151,7 +151,8 @@
         <div class="canh-bao">
           <i class="fas fa-exclamation-triangle"></i>
           <% if (!trangThai || trangThai.ket_noi === false) { %>
-            Dịch vụ nhận diện (Python) chưa bật. Hãy khởi động ML service ở cổng 8000.
+            Dịch vụ nhận diện (Python) chưa kết nối.
+            <% if (trangThai && trangThai.loi) { %><br><small><%= trangThai.loi %></small><% } %>
           <% } else if (!trangThai.co_mo_hinh) { %>
             Chưa có mô hình. Chạy <code>python -m ml_service.tai_mo_hinh</code>.
           <% } else { %>
