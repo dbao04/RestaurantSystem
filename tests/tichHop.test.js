@@ -1062,7 +1062,8 @@ test('mua hang theo du bao: tao don nhap gom theo NCC, chay lai khong dat trung'
     assert.equal(r.status, 201);
     const d = await r.json();
     if (goiY.length) {
-      const soNcc = new Set(goiY.map((g) => g.ncc_gan_nhat || 0)).size;
+      // Gom theo NCC re nhat trong bang gia (nhaCungCapService), chua co bang gia -> NCC nhap gan nhat.
+      const soNcc = new Set(goiY.map((g) => (g.ncc_de_xuat && g.ncc_de_xuat.id_ncc) || g.ncc_gan_nhat || 0)).size;
       assert.equal(d.don.length, soNcc, 'moi NCC mot don');
       const [dong] = await db.query(
         `SELECT d.trang_thai, c.id_nl, c.so_luong FROM don_mua_hang d JOIN chi_tiet_don_mua c ON c.id_dmh = d.id_dmh WHERE d.id_dmh > ?`,

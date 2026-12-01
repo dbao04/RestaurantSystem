@@ -1329,3 +1329,13 @@ views/staff/partials/tiec-chot.ejs; tab thu 3 "Chot & bao cao")
   Ho tro emoji day du can chuyen ket noi + cac bang sang utf8mb4 (viec toan he thong, chua lam).
 - Da chay that: Zalo nha hang "Duc Bao" ket noi, nhan tin chu / tep (.pptx) cua 2 khach, khach Tuyet Trinh dang
   nhap website bang Zalo. Test: thay test trich cau hoi bang test tach kenh; npm test 56/56.
+
+[01/12] Du lieu mo phong NOI TIEP 04/08/2026 -> 30/11/2026 (scripts/moPhongNoiTiep.js)
+- Migration 003 chi sinh 01/08/2025 -> 03/08/2026; sau do gan nhu trong -> cac du bao "8 tuan gan nhat" dung so
+  lieu cu. Script moi dung CUNG quy luat 003 (he so thu / thang / ngay le them Trung thu 25/09, khung gio, 7 kich ban
+  bua an, tang truong noi tiep theo chi so ngay tu 01/08/2025), seed 20261201, co --thu (chay thu) va --den.
+- Da sinh: 119 ngay, 5.910 don, 38.132 dong mon, 10.668 dong xuat kho mo phong, 17 phieu nhap mo phong
+  (so_luong_con_lai = 0, khong cong ton). Moi dong gan co mo phong; chay lai chi xoa mo phong trong dung khoang ngay.
+- 12 thang gan nhat (12/2025 -> 11/2026) lien mach: 1.278 - 1.705 don / thang.
+- Da chay lai: du bao luot khach (RandomForest, MAPE 10,2%, R2 0,79), du bao nguyen lieu 116 NVL, Apriori 72 luat.
+  Du bao nhan su dung 06/10 -> 30/11/2026; tro ly mua hang du lieu toi 30/11/2026.
