@@ -79,6 +79,7 @@
     <strong>Dịch vụ nhận diện chưa bật.</strong>
     Chưa chấm công và chưa đăng ký khuôn mặt được. Nhờ quản trị khởi động
     ML service (Python, cổng 8000) rồi tải lại trang.
+    <% if (trangThai && trangThai.loi) { %><br><small>Chi tiết: <%= trangThai.loi %></small><% } %>
   </div>
 <% } else if (!coMoHinh) { %>
   <div class="alert alert-warning">
