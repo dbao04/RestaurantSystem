@@ -1,3 +1,8 @@
+// Toan bo he thong tinh gio theo gio Viet Nam. Host nhu Railway/Render chay
+// container o UTC -> neu khong dat, gio hen 11:00 bi hieu la 11:00 UTC (18:00 VN)
+// va nhan ban bao "chua den gio". Phai dat TRUOC moi lan tao Date.
+process.env.TZ = process.env.TZ || 'Asia/Ho_Chi_Minh';
+
 process.on('unhandledRejection', (reason, promise) => {
   console.error('[Safety] Unhandled Rejection:', reason && reason.message ? reason.message : reason);
 });
