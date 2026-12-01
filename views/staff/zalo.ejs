@@ -1,7 +1,6 @@
 <%- include('partials/header') %>
 <style>
-  .zl { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 1.2rem; }
-  @media (max-width: 991px) { .zl { grid-template-columns: 1fr; } }
+  .zl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; max-width: 900px; }
   .zl-the { background: #fff; border: 1px solid #e7ded0; border-radius: 16px; padding: 1.2rem 1.3rem; }
   .zl-the h2 { font-family: var(--qt-serif, Georgia, serif); font-size: 1.15rem; font-weight: 700; margin: 0 0 .9rem; display: flex; gap: .5rem; align-items: center; }
   .zl-tt { display: flex; align-items: center; gap: .9rem; padding: .9rem 1rem; border-radius: 14px; background: #f7f2ea; }
@@ -16,7 +15,6 @@
   .zl-so div { background: #faf7f2; border-radius: 12px; padding: .7rem; text-align: center; }
   .zl-so b { display: block; font-size: 1.35rem; }
   .zl-so span { font-size: .75rem; color: #8a7d70; }
-  .zl-canh li { margin-bottom: .45rem; font-size: .9rem; }
   [data-theme="dark"] .zl-the { background: var(--nh-surface, #221a14); border-color: rgba(255,255,255,.1); }
   [data-theme="dark"] .zl-tt, [data-theme="dark"] .zl-so div { background: rgba(255,255,255,.05); }
 </style>
@@ -51,18 +49,6 @@
       <div><b><%= tk.dang_nhap %></b><span>khách đăng nhập bằng Zalo</span></div>
       <div><b><%= tk.tin_hom_nay %></b><span>tin Zalo hôm nay</span></div>
     </div>
-  </section>
-
-  <section class="zl-the">
-    <h2><i class="fas fa-triangle-exclamation text-danger"></i> Lưu ý khi dùng Zalo cá nhân</h2>
-    <ul class="zl-canh pl-3 mb-0">
-      <li>Đây là kết nối <b>không chính thức</b> (Zalo không có API cho tài khoản cá nhân). Zalo có thể <b>hạn chế hoặc khóa</b> tài khoản – hãy dùng <b>một số Zalo riêng cho nhà hàng</b>, không dùng Zalo cá nhân chính.</li>
-      <li>Hệ thống tự giãn cách tin gửi đi (≥ 1,5 giây/tin, tối đa 20 tin/phút) để giảm nguy cơ bị khóa. <b>Không dùng để nhắn quảng cáo hàng loạt.</b></li>
-      <li>Chỉ <b>một nơi</b> giữ được phiên: mở Zalo Web / Zalo PC đăng nhập bằng mã QR ở máy khác sẽ đẩy kết nối này ra. App Zalo trên điện thoại vẫn dùng bình thường.</li>
-      <li>Khi Zalo thay đổi hệ thống, kết nối có thể ngừng vài ngày tới khi thư viện được cập nhật – chat trên website và đăng nhập bằng mật khẩu vẫn chạy bình thường.</li>
-      <li>Phiên đăng nhập được <b>mã hóa</b> trên máy chủ và không bao giờ gửi ra trình duyệt. Bấm <b>Ngắt kết nối</b> để xóa hẳn.</li>
-      <li>Tin nhắn và số điện thoại khách được lưu để chăm sóc khách – theo Nghị định 13/2023, khách đồng ý khi đăng nhập / nhắn cho nhà hàng.</li>
-    </ul>
   </section>
 </div>
 
