@@ -267,3 +267,43 @@ test('zalo: ma hoa phien, chuan hoa so dien thoai, doc noi dung tin', () => {
   assert.equal(anh.tep.loai_file, 'image');
   assert.equal(z.docNoiDung({ msgType: 'chat.sticker', content: {} }).noi_dung, '[Nhãn dán Zalo]');
 });
+
+test('zalo oauth: PKCE S256, link xin quyen co du tham so, callback chan sai state, doi token gui dung', async () => {
+  const crypto = require('crypto');
+  const oa = require('../services/zaloOauthService');
+  const { verifier, challenge } = oa.taoPkce();
+  assert.ok(verifier.length >= 43 && /^[A-Za-z0-9_-]+$/.test(verifier));
+  assert.equal(challenge, crypto.createHash('sha256').update(verifier).digest('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
+  const cu = { id: process.env.ZALO_APP_ID, sec: process.env.ZALO_APP_SECRET, fetch: global.fetch };
+  process.env.ZALO_APP_ID = 'APPKT'; process.env.ZALO_APP_SECRET = 'SECKT';
+  try {
+    const req = { session: {}, protocol: 'https', get: () => 'nhahang.vn', query: {} };
+    const url = new URL(oa.batDau(req));
+    assert.equal(url.origin + url.pathname, oa.URL_XIN_QUYEN);
+    assert.equal(url.searchParams.get('app_id'), 'APPKT');
+    assert.match(url.searchParams.get('redirect_uri'), /\/dang-nhap-zalo\/oauth\/callback$/);
+    assert.equal(url.searchParams.get('state'), req.session.zaloOauth.state);
+    const ver = req.session.zaloOauth.verifier;
+    // Sai state -> chan.
+    await assert.rejects(oa.xuLyCallback({ session: { zaloOauth: { ...req.session.zaloOauth } }, query: { code: 'c', state: 'sai' } }), /sai state/);
+    // Dung state -> doi token (secret_key + code_verifier) -> doc ho so.
+    const goi = [];
+    global.fetch = async (u, o = {}) => {
+      goi.push({ u: String(u), o });
+      if (String(u).startsWith(oa.URL_TOKEN)) return new Response(JSON.stringify({ access_token: 'AT', expires_in: 3600 }));
+      return new Response(JSON.stringify({ id: '123456789', name: 'Khách OA 😀', picture: { data: { url: 'https://anh' } } }));
+    };
+    const hs = await oa.xuLyCallback({ session: req.session, query: { code: 'MA', state: url.searchParams.get('state') } });
+    assert.deepEqual(hs, { id: '123456789', ten: 'Khách OA', avatar: 'https://anh' });
+    assert.equal(goi[0].o.headers.secret_key, 'SECKT');
+    const body = new URLSearchParams(goi[0].o.body);
+    assert.equal(body.get('code_verifier'), ver);
+    assert.equal(body.get('grant_type'), 'authorization_code');
+    assert.equal(goi[1].o.headers.access_token, 'AT');
+    assert.equal(req.session.zaloOauth, undefined, 'state chi dung mot lan');
+  } finally {
+    global.fetch = cu.fetch;
+    if (cu.id === undefined) delete process.env.ZALO_APP_ID; else process.env.ZALO_APP_ID = cu.id;
+    if (cu.sec === undefined) delete process.env.ZALO_APP_SECRET; else process.env.ZALO_APP_SECRET = cu.sec;
+  }
+});

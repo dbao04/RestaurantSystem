@@ -97,4 +97,63 @@ router.post('/dang-nhap-zalo/qr/hoan-tat', bat(async (req, res) => {
   } catch (e) { traLoi(res, e); }
 }));
 
+// ------------------------------------------------------------------ Zalo Login chinh thuc (OAuth)
+// Khong phu thuoc Zalo nha hang - chi can ZALO_APP_ID / ZALO_APP_SECRET (services/zaloOauthService.js).
+const oa = require('../services/zaloOauthService');
+const loiTrangDangNhap = (req, res, msg, ma = 400) =>
+  res.status(ma).render('login', { title: res.locals.t ? res.locals.t('tai_khoan.dang_nhap') : 'Đăng nhập', error: msg });
+
+router.get('/dang-nhap-zalo/oauth', (req, res) => {
+  try {
+    const url = oa.batDau(req);
+    req.session.save(() => res.redirect(url));
+  } catch (e) { loiTrangDangNhap(req, res, e.message, e.ma || 500); }
+});
+router.get('/dang-nhap-zalo/oauth/callback', bat(async (req, res) => {
+  try {
+    const hoSo = await oa.xuLyCallback(req);
+    const kh = await oa.timKhach(hoSo);
+    if (kh) {
+      // Da noi tai khoan -> dang nhap luon (dangNhapPhien tra JSON; o day can chuyen trang).
+      req.session.userlogin = true; req.session.userId = kh.id; req.session.usersdt = kh.sodienthoai;
+      req.session.username = kh.ten; req.session.dangNhapZalo = true; delete req.session.phaiDoiMatKhau;
+      const tiep = require('../middleware/auth').duongTiepHopLe(req.session.tiepSauDangNhap);
+      delete req.session.tiepSauDangNhap;
+      return req.session.save(() => res.redirect(tiep || '/'));
+    }
+    req.session.zaloOauthCho = { ...hoSo, luc: Date.now(), sai: 0 };
+    req.session.save(() => res.redirect('/dang-nhap-zalo/hoan-tat'));
+  } catch (e) {
+    if (!(e instanceof oa.LoiOauth)) console.error('[zalo-oauth]', e);
+    loiTrangDangNhap(req, res, e instanceof oa.LoiOauth ? e.message : 'Không đăng nhập được bằng Zalo – vui lòng thử lại.', e.ma || 500);
+  }
+}));
+const choHopLe = (req) => {
+  const c = req.session.zaloOauthCho;
+  return c && Date.now() - c.luc < 15 * 60000 ? c : null;
+};
+router.get('/dang-nhap-zalo/hoan-tat', (req, res) => {
+  const c = choHopLe(req);
+  if (!c) return res.redirect('/login');
+  res.render('dang-nhap-zalo', { title: res.locals.t('zalo.ht_tieu_de'), hoSo: c });
+});
+router.post('/dang-nhap-zalo/hoan-tat', bat(async (req, res) => {
+  const c = choHopLe(req);
+  if (!c) return res.status(410).json({ ok: false, thong_bao: 'Phiên đăng nhập Zalo đã hết hạn – vui lòng đăng nhập lại.' });
+  if (c.sai >= 5) return res.status(429).json({ ok: false, thong_bao: 'Nhập sai mật khẩu quá nhiều lần – vui lòng đăng nhập lại sau.' });
+  const b = req.body || {};
+  try {
+    const kh = await oa.hoanTat(c, { sdt: b.sdt, matKhau: b.mat_khau, boQua: !!b.bo_qua });
+    delete req.session.zaloOauthCho;
+    dangNhapPhien(req, res, kh);
+  } catch (e) {
+    if (e instanceof oa.LoiOauth) {
+      if (e.ma === 401) { c.sai += 1; req.session.zaloOauthCho = c; }
+      return req.session.save(() => res.status(e.ma).json({ ok: false, thong_bao: e.message }));
+    }
+    console.error('[zalo-oauth] hoan tat:', e);
+    res.status(500).json({ ok: false, thong_bao: 'Hệ thống đang bận, vui lòng thử lại.' });
+  }
+}));
+
 module.exports = router;

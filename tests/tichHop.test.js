@@ -2090,3 +2090,35 @@ test('zalo: hai hop thu tach rieng - chat website khong thay tin Zalo; nhan vien
     if (idKh) { await db.query('DELETE FROM chat WHERE id_kh = ?', [idKh]); await db.query('DELETE FROM khach_hang WHERE id = ?', [idKh]); }
   }
 });
+
+test('zalo oauth: noi tai khoan - so moi, so da co phai dung mat khau, bo qua so; lan sau dang nhap thang', async () => {
+  const oa = require('../services/zaloOauthService');
+  const mk = require('../utils/matKhau');
+  const SDT_MOI = '0999000771', SDT_CU = '0999000772';
+  const tao = [];
+  try {
+    for (const s of [SDT_MOI, SDT_CU]) assert.ok(!(await db.query('SELECT id FROM khach_hang WHERE sodienthoai = ?', [s]))[0][0], 'so kiem thu khong trung');
+    const [kq] = await db.query('INSERT INTO khach_hang (ten, sodienthoai, passwords) VALUES (?, ?, ?)', ['Khách cũ KT', SDT_CU, await mk.bam('MatKhauKT#1')]);
+    tao.push(kq.insertId);
+    // So moi -> tao tai khoan moi.
+    const a = await oa.hoanTat({ id: '900000001', ten: 'OA Một', avatar: null }, { sdt: SDT_MOI });
+    tao.push(a.id);
+    assert.equal(a.moi, true);
+    assert.equal(a.sodienthoai, SDT_MOI);
+    assert.equal((await oa.timKhach({ id: '900000001', ten: 'OA Một', avatar: null })).id, a.id, 'lan sau dang nhap thang');
+    // So da co tai khoan -> can mat khau (409), sai (401), dung -> noi vao tai khoan cu.
+    const ho = { id: '900000002', ten: 'OA Hai', avatar: null };
+    await assert.rejects(oa.hoanTat(ho, { sdt: SDT_CU }), (e) => e.ma === 409);
+    await assert.rejects(oa.hoanTat(ho, { sdt: SDT_CU, matKhau: 'sai' }), (e) => e.ma === 401);
+    const b = await oa.hoanTat(ho, { sdt: SDT_CU, matKhau: 'MatKhauKT#1' });
+    assert.equal(b.id, kq.insertId);
+    assert.equal(b.moi, false);
+    // Bo qua so -> tai khoan "ZO_...".
+    const c = await oa.hoanTat({ id: '900000003', ten: 'OA Ba', avatar: null }, { boQua: true });
+    tao.push(c.id);
+    assert.match(c.sodienthoai, /^ZO_/);
+  } finally {
+    await db.query("DELETE FROM zalo_oauth_lien_ket WHERE zalo_id IN ('900000001','900000002','900000003')");
+    if (tao.length) await db.query('DELETE FROM khach_hang WHERE id IN (?)', [tao]);
+  }
+});

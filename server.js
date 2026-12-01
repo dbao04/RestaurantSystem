@@ -431,7 +431,11 @@ app.use('/', require('./routes/toChuc'));
 // Cham cong bang khuon mat (kiosk 1:N, ca nhan 1:1, quan ly).
 app.use('/', require('./routes/khuonMat'));
 // Zalo ca nhan cua nha hang: ket noi QR, chat hai chieu, khach dang nhap bang Zalo.
-app.use((req, res, next) => { res.locals.zaloSanSang = require('./services/zaloCaNhanService').daKetNoi(); next(); });
+app.use((req, res, next) => {
+  res.locals.zaloSanSang = require('./services/zaloCaNhanService').daKetNoi();   // qua Zalo nha hang
+  res.locals.zaloOauthBat = require('./services/zaloOauthService').daCauHinh();   // Zalo Login chinh thuc
+  next();
+});
 app.use('/', require('./routes/zalo'));
 // Quan ly bang cham cong: xem theo ngay, sua sai sot (co kiem toan).
 app.use('/', require('./routes/chamCong'));

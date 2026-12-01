@@ -1,0 +1,61 @@
+<%- include('partials/header', { title: t('zalo.ht_tieu_de') }) %>
+
+<section class="nh-subhero" style="min-height: 24vh;">
+  <div class="nh-subhero__bg nh-wa-koshi"></div>
+  <div class="nh-subhero__veil"></div>
+  <div class="nh-container nh-subhero__inner">
+    <span class="nh-eyebrow"><%= t('dieu_huong.tai_khoan') %></span>
+    <h1><%= t('zalo.ht_tieu_de') %></h1>
+  </div>
+</section>
+
+<section class="nh-section nh-section--cream">
+  <div class="nh-auth-wrapper">
+    <div class="nh-auth-card">
+      <div class="nh-auth-header">
+        <% if (hoSo.avatar) { %>
+          <img src="<%= hoSo.avatar %>" alt="" width="72" height="72" style="border-radius:50%;object-fit:cover;margin:0 auto .6rem;display:block" referrerpolicy="no-referrer">
+        <% } else { %>
+          <div class="nh-auth-icon"><i class="fas fa-user-check"></i></div>
+        <% } %>
+        <p class="nh-auth-subtitle"><%= t('zalo.ht_chao', { ten: hoSo.ten }) %></p>
+      </div>
+
+      <form id="fHt" novalidate>
+        <div class="nh-auth-group">
+          <input type="tel" id="htSdt" class="nh-auth-input" inputmode="tel" maxlength="15" placeholder="<%= t('zalo.p_sdt') %>" aria-label="<%= t('zalo.p_sdt') %>" autocomplete="tel" autofocus>
+        </div>
+        <div id="htMkKhung" hidden>
+          <p class="small mb-2 mt-2"><%= t('zalo.ht_mk') %></p>
+          <input type="password" id="htMk" class="nh-auth-input" placeholder="<%= t('zalo.p_mk') %>" aria-label="<%= t('zalo.p_mk') %>" autocomplete="current-password">
+        </div>
+        <div class="nh-auth-alert nh-auth-alert--danger mt-2 mb-0" id="htLoi" hidden role="alert"></div>
+        <button type="submit" class="nh-auth-btn mt-3" id="htNut"><i class="fas fa-right-to-bracket"></i> <%= t('zalo.ht_tiep') %></button>
+        <div class="text-center mt-3"><a href="#" id="htBoQua" class="nh-auth-link"><%= t('zalo.ht_bo_qua') %></a></div>
+        <p class="small text-muted mt-3 mb-0" style="font-size:.75rem"><%= t('zalo.dong_y') %></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function loi(m) { $('htLoi').textContent = m || ''; $('htLoi').hidden = !m; }
+  async function gui(body) {
+    loi(''); $('htNut').disabled = true;
+    try {
+      var r = await fetch('/dang-nhap-zalo/hoan-tat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      var j = await r.json().catch(function () { return { ok: false }; });
+      if (r.status === 409) { $('htMkKhung').hidden = false; $('htMk').focus(); loi(''); return; }
+      if (!j.ok) throw new Error(j.thong_bao || 'Lỗi');
+      location.href = j.tiep || '/';
+    } catch (e) { loi(e.message); } finally { $('htNut').disabled = false; }
+  }
+  $('fHt').addEventListener('submit', function (e) { e.preventDefault(); gui({ sdt: $('htSdt').value.trim(), mat_khau: $('htMk').value || null }); });
+  $('htSdt').addEventListener('input', function () { $('htMkKhung').hidden = true; $('htMk').value = ''; });
+  $('htBoQua').addEventListener('click', function (e) { e.preventDefault(); gui({ bo_qua: true }); });
+})();
+</script>
+
+<%- include('partials/footer') %>

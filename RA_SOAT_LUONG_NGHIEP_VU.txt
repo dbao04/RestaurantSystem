@@ -1339,3 +1339,16 @@ views/staff/partials/tiec-chot.ejs; tab thu 3 "Chot & bao cao")
 - 12 thang gan nhat (12/2025 -> 11/2026) lien mach: 1.278 - 1.705 don / thang.
 - Da chay lai: du bao luot khach (RandomForest, MAPE 10,2%, R2 0,79), du bao nguyen lieu 116 NVL, Apriori 72 luat.
   Du bao nhan su dung 06/10 -> 30/11/2026; tro ly mua hang du lieu toi 30/11/2026.
+
+[01/12] Dang nhap Zalo chinh thuc (OAuth v4 + PKCE) - KHONG phu thuoc Zalo nha hang
+- Van de: hai cach cu (nhap SDT nhan ma / quet QR gui ma) deu can Zalo nha hang ket noi.
+- services/zaloOauthService.js + routes: GET /dang-nhap-zalo/oauth (PKCE S256, state trong phien) -> trang Zalo
+  -> /dang-nhap-zalo/oauth/callback (kiem state, doi token voi secret_key + code_verifier, doc ho so id/ten/anh).
+  Ma Zalo da noi -> dang nhap luon; lan dau -> /dang-nhap-zalo/hoan-tat: nhap SDT (so moi -> tai khoan moi;
+  so da co -> BAT BUOC dung mat khau tai khoan do, sai 5 lan khoa phien) hoac bo qua (tai khoan ZO_...).
+  Bang zalo_oauth_lien_ket. Bien ZALO_APP_ID / ZALO_APP_SECRET (/ ZALO_OAUTH_CALLBACK), ghi trong .env.example.
+- /login: nut "Dang nhap bang Zalo" (chinh thuc) hien khi co App ID; hai cach qua Zalo nha hang thanh "Cach khac"
+  va chi hien khi Zalo nha hang ket noi. vi/en/ja.
+- Dia chi OAuth theo v4 hien hanh - tai lieu Zalo dung bang JS nen khong doi chieu tu dong duoc; can thu that khi co
+  App ID (loi Zalo tra ve duoc ghi log nguyen van). Test: PKCE, tham so link, chan sai state, doi token (fetch gia),
+  noi tai khoan 3 truong hop; npm test 58/58.

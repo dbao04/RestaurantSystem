@@ -67,11 +67,21 @@
         </div>
       </form>
 
-      <% if (typeof zaloSanSang !== 'undefined' && zaloSanSang) { %>
-      <%# Dang nhap bang Zalo (routes/zalo.js): (1) quet QR -> khach gui ma ngan cho Zalo nha hang;
-          (2) nhap so -> nha hang gui ma 6 so toi Zalo cua so do. %>
+      <%
+        // Dang nhap bang Zalo:
+        //   zlOA - Zalo Login chinh thuc (OAuth): KHONG can Zalo nha hang, chi can ZALO_APP_ID / SECRET.
+        //   zlNH - qua Zalo nha hang (quet QR gui ma / nhap so nhan ma): chi khi Zalo nha hang dang ket noi.
+        var zlOA = typeof zaloOauthBat !== 'undefined' && zaloOauthBat;
+        var zlNH = typeof zaloSanSang !== 'undefined' && zaloSanSang;
+      %>
+      <% if (zlOA || zlNH) { %>
       <div class="zl-chia"><span><%= t('zalo.hoac') %></span></div>
-      <button type="button" class="zl-nut" id="zlMo"><span class="zl-logo">Zalo</span> <%= t('zalo.nut') %></button>
+      <% if (zlOA) { %>
+        <a class="zl-nut zl-nut--chinh" href="/dang-nhap-zalo/oauth"><span class="zl-logo">Zalo</span> <%= t('zalo.nut') %></a>
+        <p class="small text-muted text-center mt-2 mb-0" style="font-size:.78rem"><%= t('zalo.oauth_mo_ta') %></p>
+      <% } %>
+      <% if (zlNH) { %>
+      <button type="button" class="zl-nut <%= zlOA ? 'zl-nut--phu mt-2' : '' %>" id="zlMo"><span class="zl-logo">Zalo</span> <%= zlOA ? t('zalo.nut_khac') : t('zalo.nut') %></button>
       <div class="zl-khung" id="zlKhung" hidden>
         <div class="zl-tab" role="tablist">
           <button type="button" role="tab" data-zl-tab="qr" aria-selected="true"><i class="fas fa-qrcode"></i> <%= t('zalo.tab_qr') %></button>
@@ -115,7 +125,13 @@
         <div class="nh-auth-alert nh-auth-alert--danger mt-2 mb-0" id="zlLoi" hidden role="alert"></div>
         <p class="small text-muted mt-2 mb-0" style="font-size:.75rem"><%= t('zalo.dong_y') %></p>
       </div>
+      <% } %>
       <style>
+        a.zl-nut { text-decoration: none; }
+        .zl-nut--chinh { background: #0068ff !important; color: #fff !important; }
+        .zl-nut--chinh .zl-logo { background: #fff; color: #0068ff; }
+        .zl-nut--chinh:hover, .zl-nut--chinh:focus-visible { background: #0057d6 !important; }
+        .zl-nut--phu { min-height: 42px; font-weight: 600; font-size: .9rem; }
         .zl-chia { display: flex; align-items: center; gap: .75rem; margin: 1.2rem 0 .9rem; color: #9a8b7d; font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; }
         .zl-chia::before, .zl-chia::after { content: ''; flex: 1; height: 1px; background: rgba(0,0,0,.1); }
         .zl-nut { width: 100%; display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 48px; border-radius: 12px; border: 1px solid #0068ff; background: #fff; color: #0068ff; font-weight: 700; cursor: pointer; }
@@ -135,6 +151,7 @@
         [data-theme="dark"] .zl-nut { background: transparent; }
         [data-theme="dark"] .zl-tab button[aria-selected="true"] { background: rgba(255,255,255,.1); }
       </style>
+      <% if (zlNH) { %>
       <script>
       (function () {
         var $ = function (id) { return document.getElementById(id); };
@@ -219,6 +236,7 @@
         $('zlLai').addEventListener('click', function (e) { e.preventDefault(); $('zlSdt').value = sdt; guiMa(); });
       })();
       </script>
+      <% } %>
       <% } %>
     </div>
   </div>
