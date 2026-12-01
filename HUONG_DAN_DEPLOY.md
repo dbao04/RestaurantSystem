@@ -79,3 +79,37 @@ Xong thì mở `https://tenmien.vn`.
   nhớ) — muốn chịu tải lớn hơn thì nâng cấu hình VPS, không bật cluster.
 - Nhánh được deploy mặc định là `main` (nhánh gộp code của cả nhóm); muốn chạy thử nhánh khác thì `NHANH=<tên nhánh> bash cai-dat-vps.sh ...`.
 - VPS đã cài theo nhánh cũ (ví dụ `doan`): chuyển một lần bằng `sudo -u nhahang git -C /home/nhahang/app fetch origin main && sudo -u nhahang git -C /home/nhahang/app checkout main`, rồi chạy `cap-nhat.sh`.
+
+## ML service trên Railway (dự báo, gợi ý món, chatbot, khuôn mặt)
+
+ML service (Python FastAPI, thư mục `ml_service/`) chạy thành **một service riêng**,
+cùng repo GitHub, build bằng `ml_service/Dockerfile`. Web Node gọi nó qua mạng nội bộ
+của Railway, không cần mở ra Internet.
+
+1. Trong project Railway: **+ Add → GitHub Repo →** chọn repo `RestaurantSystem` lần nữa.
+   Đổi tên service mới thành `ml-service` (Settings → tên ở đầu trang).
+2. Service `ml-service` → **Variables → Raw Editor**, dán:
+   ```
+   RAILWAY_DOCKERFILE_PATH=ml_service/Dockerfile
+   PORT=8000
+   DB_HOST=${{MySQL.MYSQLHOST}}
+   DB_PORT=${{MySQL.MYSQLPORT}}
+   DB_USER=${{MySQL.MYSQLUSER}}
+   DB_PASS=${{MySQL.MYSQLPASSWORD}}
+   DB_NAME=gs_restaurant
+   ```
+3. (Nên làm) `ml-service` → **Settings → Watch Paths**: `ml_service/**` — chỉ build lại
+   khi thư mục ML đổi.
+4. Service web `RestaurantSystem` → **Variables**, thêm:
+   ```
+   ML_SERVICE_URL=http://ml-service.railway.internal:8000
+   ```
+   (tên trước `.railway.internal` phải trùng tên service ML; xem ở `ml-service` →
+   Settings → Networking → Private Networking). Biến này thắng giá trị
+   `ml_service_url` lưu trong bảng `cau_hinh` (dữ liệu nhập từ máy luôn là 127.0.0.1).
+5. Deploy cả hai. Kiểm tra log `ml-service` có dòng `Uvicorn running on http://0.0.0.0:8000`;
+   trang quản trị Dự báo / Gợi ý món trên web không còn báo "ML service chưa chạy".
+
+Ghi chú: image dùng `opencv-python-headless` (không cần thư viện đồ hoạ), mô hình khuôn
+mặt ONNX tự tải lúc build. ML service tốn thêm RAM (~300–500 MB) — để ý mục Usage của
+gói Railway.

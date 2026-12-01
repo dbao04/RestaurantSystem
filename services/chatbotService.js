@@ -32,9 +32,11 @@ async function layUrl() {
   if (urlCache && bayGio - urlCacheLuc < 60000) return urlCache;
   try {
     const [rows] = await db.query("SELECT gia_tri FROM cau_hinh WHERE khoa = 'ml_service_url'");
-    urlCache = (rows[0] && rows[0].gia_tri) || MAC_DINH_URL;
+    // Bien moi truong ML_SERVICE_URL (Railway: http://<ten-service-ml>.railway.internal:8000)
+    // thang cau hinh trong CSDL - du lieu nhap tu may luon chua 127.0.0.1.
+    urlCache = process.env.ML_SERVICE_URL || (rows[0] && rows[0].gia_tri) || MAC_DINH_URL;
   } catch {
-    urlCache = MAC_DINH_URL;
+    urlCache = process.env.ML_SERVICE_URL || MAC_DINH_URL;
   }
   urlCacheLuc = bayGio;
   return urlCache;

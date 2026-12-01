@@ -37,7 +37,17 @@ def lay_engine() -> Engine:
             f"mysql+pymysql://{user}:{quote_plus(mat_khau)}@{host}:{port}/{ten_db}"
             "?charset=utf8mb4"
         )
-        _engine = create_engine(url, pool_pre_ping=True, pool_recycle=3600)
+        # Giong Node (config/db.js): MySQL tren host (Railway) mac dinh bat
+        # ONLY_FULL_GROUP_BY / STRICT va gio UTC - dat lai cho moi ket noi de truy
+        # van chay nhu tren MariaDB o may.
+        mui_gio = os.getenv("DB_TIME_ZONE", "+07:00").replace("'", "")
+        _engine = create_engine(
+            url, pool_pre_ping=True, pool_recycle=3600,
+            connect_args={"init_command": (
+                "SET SESSION sql_mode='IGNORE_SPACE,NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION',"
+                f" time_zone='{mui_gio}'"
+            )},
+        )
     return _engine
 
 
