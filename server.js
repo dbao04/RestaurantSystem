@@ -2872,6 +2872,28 @@ app.get('/staff/qr-codes', requireRole(['Quay', 'Quan ly']), async (req, res) =>
   }
 });
 
+/*
+  Anh QR cua mot link dat mon - ve tren MAY CHU bang goi `qrcode`.
+  Truoc day ve tren trinh duyet bang qrcodejs 1.0.0 (CDN): thu vien do nem
+  "code length overflow" voi mot so do dai chuoi, nen link host dai (Railway)
+  khong ra ma QR du tren may van chay. Goi `qrcode` khong co loi nay va khong
+  phu thuoc CDN.
+*/
+app.get('/staff/qr-codes/anh', requireRole(['Quay', 'Quan ly']), async (req, res) => {
+  const url = String(req.query.url || '');
+  if (!/^https?:\/\//i.test(url) || url.length > 500) return res.status(400).send('Link không hợp lệ');
+  try {
+    const anh = await require('qrcode').toBuffer(url, {
+      errorCorrectionLevel: 'H', type: 'png', width: 600, margin: 2,
+      color: { dark: '#1a1818', light: '#ffffff' },
+    });
+    res.set('Cache-Control', 'private, max-age=3600').type('png').send(anh);
+  } catch (e) {
+    console.error('[qr-ban]', e.message);
+    res.status(500).send('Không tạo được mã QR');
+  }
+});
+
 app.post('/staff/qr-codes/create', requireRole(['Quay', 'Quan ly']), async (req, res) => {
   try {
     const { table_name, note } = req.body;

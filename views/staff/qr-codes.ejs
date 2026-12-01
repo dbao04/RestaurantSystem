@@ -148,8 +148,6 @@
   </div>
 </div>
 
-<!-- QR Library -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
   let currentQRCode = null;
   const baseUrl = window.location.protocol + '//' + window.location.host;
@@ -190,15 +188,16 @@
 
   function showQRCode(tableId, name, url) {
     const container = document.getElementById('qrContainer');
+    // Anh QR ve tren may chu (GET /staff/qr-codes/anh) - khong con loi "code length
+    // overflow" cua qrcodejs voi link host dai. Dung link TUYET DOI de cua so in
+    // (about:blank) van tai duoc anh.
+    const anh = new Image();
+    anh.width = 200; anh.height = 200;
+    anh.alt = 'Mã QR ' + name;
+    anh.onerror = function () { alert('Không tạo được mã QR cho địa chỉ này.'); };
+    anh.src = baseUrl + '/staff/qr-codes/anh?url=' + encodeURIComponent(url);
     container.innerHTML = '';
-    new QRCode(container, {
-      text: url,
-      width: 200,
-      height: 200,
-      colorDark: '#1a1818',
-      colorLight: '#ffffff',
-      correctLevel: QRCode.CorrectLevel.H
-    });
+    container.appendChild(anh);
     document.getElementById('qrTableName').textContent = '🪑 ' + name;
     document.getElementById('qrUrl').textContent = url;
     document.getElementById('qrTestLink').href = url;
@@ -274,11 +273,11 @@
   }
 
   function downloadQR() {
-    const canvas = document.querySelector('#qrContainer canvas');
-    if (!canvas) return alert('Vui lòng tạo QR trước!');
+    const anh = document.querySelector('#qrContainer img');
+    if (!anh) return alert('Vui lòng tạo QR trước!');
     const link = document.createElement('a');
     link.download = 'qr-dat-mon.png';
-    link.href = canvas.toDataURL();
+    link.href = anh.src;   // cung ten mien -> trinh duyet tai ve dung ten file
     link.click();
   }
 </script>
