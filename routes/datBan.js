@@ -300,6 +300,26 @@ router.get('/api/dat-ban/danh-muc', bat(async (req, res) => {
 }));
 
 /**
+ * Goi kem cho tron bua o buoc chon mon dat truoc: cung cach tinh voi trang chi
+ * tiet mon (services/goiYAnKemService.js - quy tac bep + lift tu lich su don),
+ * nhung tren ca bo mon khach dang chon. `ids` = "12,34,56".
+ * Phan phu: loi thi tra danh sach rong, khong lam hong buoc dat ban.
+ */
+router.get('/api/dat-ban/goi-y-kem', bat(async (req, res) => {
+  const ids = String(req.query.ids || '').split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0);
+  try {
+    const { moTa } = require('../services/moTaAnKem');
+    const nn = req.ngonNgu || res.locals.nn || 'vi';
+    const goi_y = (await require('../services/goiYAnKemService').goiYNhieu(ids, 8))
+      .map((m) => ({ ...m, mo_ta: moTa(m, m.tu_vai_tro, nn) }));
+    res.json({ ok: true, goi_y });
+  } catch (e) {
+    console.error('Không tính được gợi ý gọi kèm khi đặt bàn:', e.message);
+    res.json({ ok: true, goi_y: [] });
+  }
+}));
+
+/**
  * Cac khung gio con nhan dat trong mot ngay.
  *
  * Tra ve ca khung KHONG con ban (kem `con_ban: false`) chu khong loc bo. Man

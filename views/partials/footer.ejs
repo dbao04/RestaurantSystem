@@ -129,20 +129,90 @@
               else dongNgan();
             });
           });
-          window.addEventListener('resize', function () { if (window.innerWidth > 1330) dongNgan(); });
+          window.addEventListener('resize', function () { if (window.innerWidth > 1024) dongNgan(); });
         }
-        // Menu ngang (>1330px) ma chu tran khoi khung -> de len nut ben phai.
-        // Moc CSS khong luong het (ten khach dai, tieng Nhat, zoom), nen do that:
-        // con tran thi gan .is-hep de an chu ten nha hang (giu logo).
+        // Menu ngang (>1024px) khong du cho mot hang (laptop de Scale 125-150%,
+        // zoom trinh duyet, tieng Anh/Nhat dai, da dang nhap...). Moc CSS khong
+        // luong het nen do that, thu gon dan cho toi khi vua:
+        //   1. an chu ten nha hang (giu logo) - .is-hep
+        //   2. dua cac muc co data-bot (1 = truoc) vao nut "Them"
+        // Cac muc chinh (Trang chu, Mon an, Thuc don, Dat ban, Dat tiec) luon o lai.
         var navKhop = document.getElementById('nh-nav');
+        var them = document.getElementById('nh-them');
+        var themDs = document.getElementById('nh-them-ds');
+        var themNut = document.getElementById('nh-them-nut');
+        var dsBot = menu ? Array.prototype.slice.call(menu.querySelectorAll(':scope > li[data-bot]'))
+          .sort(function (a, b) { return a.getAttribute('data-bot') - b.getAttribute('data-bot'); }) : [];
+        // Ban sao trong "Them" giu dung thu tu tren thanh (khong theo thu tu an).
+        var banSao = new Map();
+        if (themDs) {
+          Array.prototype.forEach.call(menu.querySelectorAll(':scope > li[data-bot]'), function (li) {
+            var a = li.querySelector('a').cloneNode(true);
+            a.setAttribute('role', 'menuitem');
+            var m = document.createElement('li'); m.hidden = true; m.appendChild(a);
+            themDs.appendChild(m); banSao.set(li, m);
+          });
+        }
+        function biTran() {
+          var inner = navKhop.querySelector('.nh-nav__inner');
+          var brand = navKhop.querySelector('.nh-brand');
+          var act = navKhop.querySelector('.nh-nav__actions');
+          var m = menu.getBoundingClientRect();
+          if (menu.scrollWidth > menu.clientWidth + 1) return true;
+          if (inner && inner.scrollWidth > inner.clientWidth + 1) return true;
+          if (brand && brand.getBoundingClientRect().right > m.left - 4) return true;
+          // Cot logo co lai theo luoi nhung chu ten nha hang van tran ra ngoai khung
+          // cua no (khung khong vuot qua, chu thi de len menu) -> do chinh chu.
+          if (brand && brand.scrollWidth > brand.clientWidth + 1) return true;
+          var ten = navKhop.querySelector('.nh-brand__name');
+          if (ten && ten.offsetWidth && ten.getBoundingClientRect().right > m.left - 4) return true;
+          if (act && act.scrollWidth > act.clientWidth + 1) return true;
+          if (act) {
+            var a = act.getBoundingClientRect();
+            if (m.right > a.left - 4) return true;
+            if (inner && a.right > inner.getBoundingClientRect().right + 1) return true;
+          }
+          return false;
+        }
+        function capNhatThem() {
+          if (!them) return;
+          var soAn = 0, coChon = false;
+          dsBot.forEach(function (li) {
+            var an = li.classList.contains('is-cat');
+            var m = banSao.get(li); if (m) m.hidden = !an;
+            if (an) { soAn++; if (li.querySelector('a.is-active')) coChon = true; }
+          });
+          them.hidden = soAn === 0;
+          them.classList.toggle('co-chon', coChon);
+          if (soAn === 0) dongThem();
+        }
         function khopThanhMenu() {
           if (!navKhop || !menu) return;
           navKhop.classList.remove('is-hep');
-          if (window.innerWidth <= 1330) return;
-          var act = navKhop.querySelector('.nh-nav__actions');
-          var tran = menu.scrollWidth > menu.clientWidth + 1 ||
-            (act && menu.getBoundingClientRect().right > act.getBoundingClientRect().left);
-          if (tran) navKhop.classList.add('is-hep');
+          dsBot.forEach(function (li) { li.classList.remove('is-cat'); });
+          capNhatThem();
+          if (window.innerWidth <= 1024) return;
+          if (!biTran()) return;
+          navKhop.classList.add('is-hep');
+          for (var i = 0; i < dsBot.length && biTran(); i++) {
+            dsBot[i].classList.add('is-cat');
+            capNhatThem();
+          }
+        }
+        function dongThem() {
+          if (!them) return;
+          them.classList.remove('is-open');
+          if (themNut) themNut.setAttribute('aria-expanded', 'false');
+        }
+        if (themNut) {
+          themNut.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var mo = !them.classList.contains('is-open');
+            them.classList.toggle('is-open', mo);
+            themNut.setAttribute('aria-expanded', mo ? 'true' : 'false');
+          });
+          document.addEventListener('click', function (e) { if (!them.contains(e.target)) dongThem(); });
+          document.addEventListener('keydown', function (e) { if (e.key === 'Escape') dongThem(); });
         }
         var henKhop;
         window.addEventListener('resize', function () { clearTimeout(henKhop); henKhop = setTimeout(khopThanhMenu, 120); });

@@ -948,12 +948,16 @@ app.get('/detail', async (req, res) => {
       tenLoai = l ? l.name_loai : '';
     }
     // Goi y an kem la phan phu: loi o day khong duoc lam hong trang chi tiet.
-    const anKem = dish
+    const anKemGoc = dish
       ? await require('./services/goiYAnKemService').goiY(dish.id_mon, 5).catch((e) => {
         console.error('Không tính được gợi ý ăn kèm:', e.message);
         return [];
       })
       : [];
+    // Cau mo ta huong vi + vi sao hop thay cho so lieu lift (services/moTaAnKem.js).
+    // Ban sao: goiY() tra mang dang nam trong cache, khong ghi de len no.
+    const { moTa } = require('./services/moTaAnKem');
+    const anKem = anKemGoc.map((m) => ({ ...m, mo_ta: moTa(m, m.tu_vai_tro, req.ngonNgu || res.locals.nn || 'vi') }));
     const luuYMon = require('./services/luuYMonService');
 
     res.render('detail', {

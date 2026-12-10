@@ -96,16 +96,9 @@
               <span class="ct-mon__than">
                 <span class="ct-mon__ten"><%= tenMon(m).chinh %></span>
                 <span class="ct-mon__gia"><%= formatMoney(m.gia_mon) %> ₫</span>
+                <%# Mo ta huong vi + vi sao hop (services/moTaAnKem.js) thay cho so lieu lift. %>
                 <span class="ct-mon__lydo">
-                  <% if (m.ly_do === 'du_lieu') { %>
-                    <% if (m.ti_le >= 10) { %>
-                      <i class="fas fa-chart-line"></i> <%= t('chi_tiet.c_ti_le', { pt: m.ti_le }) %>
-                    <% } else { %>
-                      <i class="fas fa-chart-line"></i> <%= t('chi_tiet.c_lift', { n: nn === 'vi' ? String(m.lift).replace('.', ',') : m.lift }) %>
-                    <% } %>
-                  <% } else { %>
-                    <i class="fas fa-hat-chef"></i> <%= t('chi_tiet.c_bep_truong') %>
-                  <% } %>
+                  <i class="fas fa-utensils"></i> <%= m.mo_ta || t('chi_tiet.c_bep_truong') %>
                 </span>
               </span>
               <a class="ct-mon__xem" href="/detail?monid=<%= m.id_mon %>" onclick="event.stopPropagation()"><%= t('chi_tiet.c_xem_mon') %></a>

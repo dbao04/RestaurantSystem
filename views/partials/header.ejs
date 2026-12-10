@@ -69,7 +69,7 @@
         </a>
 
         <ul class="nh-nav__links" id="nh-menu" aria-label="Menu">
-          <%# Dau ngan keo (chi khi menu thanh ngan keo <= 1330px): ten + nut Dong - ngan keo che mat nut burger. %>
+          <%# Dau ngan keo (chi khi menu thanh ngan keo <= 1024px): ten + nut Dong - ngan keo che mat nut burger. %>
           <li class="nh-ngan-dau">
             <span class="nh-ngan-dau__ten"><img src="/logo.svg" alt="" width="28" height="28"> Menu</span>
             <button type="button" class="nh-ngan-dong" id="nh-ngan-dong" aria-label="<%= t('dieu_huong.dong_menu') %>">
@@ -77,15 +77,23 @@
             </button>
           </li>
           <li><a href="/" class="<%= (typeof activeNav !== 'undefined' && activeNav==='home') ? 'is-active' : '' %>"><%= t('dieu_huong.trang_chu') %></a></li>
-          <li><a href="/about" class="<%= (typeof activeNav !== 'undefined' && activeNav==='about') ? 'is-active' : '' %>"><%= t('dieu_huong.gioi_thieu') %></a></li>
+          <li data-bot="4"><a href="/about" class="<%= (typeof activeNav !== 'undefined' && activeNav==='about') ? 'is-active' : '' %>"><%= t('dieu_huong.gioi_thieu') %></a></li>
           <li><a href="/menu" class="<%= (typeof activeNav !== 'undefined' && activeNav==='menu') ? 'is-active' : '' %>"><%= t('dieu_huong.mon_an') %></a></li>
           <li><a href="/combos" class="<%= (typeof activeNav !== 'undefined' && activeNav==='combos') ? 'is-active' : '' %>"><%= t('dieu_huong.thuc_don') %></a></li>
-          <li><a href="/khong-gian" class="<%= (typeof activeNav !== 'undefined' && activeNav==='khonggian') ? 'is-active' : '' %>"><%= t('dieu_huong.khong_gian') %></a></li>
+          <li data-bot="3"><a href="/khong-gian" class="<%= (typeof activeNav !== 'undefined' && activeNav==='khonggian') ? 'is-active' : '' %>"><%= t('dieu_huong.khong_gian') %></a></li>
           <li><a href="/datban" class="<%= (typeof activeNav !== 'undefined' && activeNav==='datban') ? 'is-active' : '' %>"><%= t('chung.dat_ban') %></a></li>
           <li><a href="/dat-tiec" class="<%= (typeof activeNav !== 'undefined' && activeNav==='dattiec') ? 'is-active' : '' %>"><%= t('dieu_huong.dat_tiec') %></a></li>
-          <li><a href="/blog" class="<%= (typeof activeNav !== 'undefined' && activeNav==='blog') ? 'is-active' : '' %>"><%= t('dieu_huong.tin_tuc') %></a></li>
+          <li data-bot="2"><a href="/blog" class="<%= (typeof activeNav !== 'undefined' && activeNav==='blog') ? 'is-active' : '' %>"><%= t('dieu_huong.tin_tuc') %></a></li>
           <%# "Thanh Vien" khong nam tren thanh ngang: da dang nhap thi xem o menu so xuong cua ten khach. %>
-          <li><a href="/huong-dan-dat-ban" class="<%= (typeof activeNav !== 'undefined' && activeNav==='huongdandatban') ? 'is-active' : '' %>"><%= t('dieu_huong.huong_dan_dat_ban') %></a></li>
+          <li data-bot="1"><a href="/huong-dan-dat-ban" class="<%= (typeof activeNav !== 'undefined' && activeNav==='huongdandatban') ? 'is-active' : '' %>"><%= t('dieu_huong.huong_dan_dat_ban') %></a></li>
+          <%# "Them": chi tren may tinh, khi menu khong du cho mot hang. JS (footer.ejs - khopThanhMenu)
+              an dan cac muc co data-bot (1 = an truoc) va hien ban sao cua chung o day. %>
+          <li class="nh-them" id="nh-them" hidden>
+            <button type="button" class="nh-them__nut" id="nh-them-nut" aria-haspopup="true" aria-expanded="false">
+              <%= t('dieu_huong.them_muc') %> <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <ul class="nh-them__ds" id="nh-them-ds" role="menu"></ul>
+          </li>
           <%# Lich Su Dat Ban: khong tren thanh ngang - nam trong menu so xuong cua ten khach. %>
           <%# Chat voi nhan vien: vao tu khung chatbot (nut "Chat voi nhan vien") - khong chiem cho tren menu. %>
 

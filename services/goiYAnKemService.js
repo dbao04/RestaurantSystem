@@ -70,7 +70,7 @@ async function napThongKe() {
   const [ts] = await db.query(
     'SELECT id_mon, COUNT(DISTINCT sesis) AS n FROM hopdong WHERE tinhtrang = 3 GROUP BY id_mon');
   const [mon] = await db.query(
-    `SELECT m.id_mon, m.name_mon, m.gia_mon, m.images, l.name_loai
+    `SELECT m.id_mon, m.name_mon, m.ghichu_mon, m.gia_mon, m.images, l.name_loai
        FROM monan m JOIN loai_mon l ON l.id_loai = m.id_loai
       WHERE m.tinhtrang = 1 AND l.name_loai REGEXP '^[0-9]+\\\\.'`);
   thongKe = {
@@ -133,7 +133,8 @@ async function goiY(idMon, soLuong = 5) {
     }
     daChon.add(chon.id_mon);
     ds.push({
-      id_mon: chon.id_mon, name_mon: chon.name_mon, gia_mon: chon.gia_mon, images: chon.images,
+      id_mon: chon.id_mon, name_mon: chon.name_mon, gia_mon: chon.gia_mon, images: chon.images, vai_tro: chon.vai_tro,
+      ghichu_mon: chon.ghichu_mon, tu_vai_tro: mon.vai_tro,
       nhan, ly_do: lyDo.loai,
       lift: lyDo.lift ? Math.round(lyDo.lift * 10) / 10 : null,
       ti_le: lyDo.ti_le ? Math.round(lyDo.ti_le * 100) : null,
@@ -145,4 +146,40 @@ async function goiY(idMon, soLuong = 5) {
   return ds;
 }
 
-module.exports = { goiY, vaiTro };
+/**
+ * Goi y an kem cho CA MOT BO MON (buoc chon mon khi dat ban): khach co the da
+ * chon nhieu mon. Lay goi y cua tung mon (dung cache cua goiY) roi tron xen ke
+ * - hang 1 cua moi mon, roi hang 2... - de mon nao cung co tieng noi. Bo:
+ *   - mon khach da chon;
+ *   - mon co VAI TRO khach da co (da chon canh thi khong goi y them canh), tru
+ *     khi ca bo chi toan do uong;
+ *   - hai goi y cung vai tro (khong goi y hai mon canh cung luc).
+ * @param {number[]} idMon
+ */
+async function goiYNhieu(idMon, soLuong = 5) {
+  const ids = [...new Set((idMon || []).map(Number).filter((n) => n > 0))].slice(0, 12);
+  if (!ids.length) return [];
+  const tk = await napThongKe();
+  const daChon = new Set(ids);
+  const vaiTroDaCo = new Set(ids.map((id) => (tk.mon.get(id) || {}).vai_tro).filter(Boolean));
+  const chiDoUong = [...vaiTroDaCo].every((v) => v === 'do_uong' || v === 'ruou');
+  const dsTheoMon = await Promise.all(ids.map((id) => goiY(id, 5).catch(() => [])));
+
+  const ketQua = [];
+  const vaiTroGoiY = new Set();
+  const dai = Math.max(0, ...dsTheoMon.map((d) => d.length));
+  for (let hang = 0; hang < dai && ketQua.length < soLuong; hang++) {
+    for (const ds of dsTheoMon) {
+      const m = ds[hang];
+      if (!m || daChon.has(m.id_mon) || vaiTroGoiY.has(m.vai_tro)) continue;
+      if (!chiDoUong && vaiTroDaCo.has(m.vai_tro)) continue;
+      daChon.add(m.id_mon);
+      vaiTroGoiY.add(m.vai_tro);
+      ketQua.push(m);
+      if (ketQua.length >= soLuong) break;
+    }
+  }
+  return ketQua;
+}
+
+module.exports = { goiY, goiYNhieu, vaiTro };

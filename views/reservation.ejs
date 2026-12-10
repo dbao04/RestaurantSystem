@@ -1,4 +1,5 @@
 <%- include('partials/header', { title: t('dat_ban_moi.tieu_de') }) %>
+<link rel="stylesheet" href="/chi-tiet-mon.css">
 <% var NT = Number(cauHinh && cauHinh.nguong_tiec) || 15; %>
 <%
 /*
@@ -265,6 +266,38 @@ var tenMonDich = function (m) {
   .db-selected-item b { color: var(--nh-gold); }
   .db-selected-item button { border: none; background: transparent; color: #dc2626; cursor: pointer; font-size: 0.75rem; padding: 0; }
 
+  /* ---------- Chon ban xong: chi dat cho / dat cho + dat mon ---------- */
+  .db-kieu { margin-top: 1.4rem; }
+  .db-kieu__hoi { font-weight: 700; color: var(--nh-espresso); margin: 0 0 .7rem; }
+  .db-kieu__luoi { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+  .db-kieu__the {
+    display: flex; align-items: center; gap: .9rem; text-align: left; width: 100%;
+    padding: 1rem 1.1rem; border-radius: 16px; cursor: pointer; font: inherit;
+    background: var(--nh-surface, #fff); border: 2px solid rgba(200,162,75,.35); color: var(--nh-ink);
+    transition: border-color .2s, box-shadow .2s, transform .2s;
+  }
+  .db-kieu__the:hover:not([disabled]), .db-kieu__the:focus-visible { border-color: var(--nh-gold); box-shadow: 0 0 0 4px rgba(200,162,75,.16); transform: translateY(-2px); outline: none; }
+  .db-kieu__the[disabled] { opacity: .45; cursor: not-allowed; }
+  .db-kieu__the.is-chon { border-color: var(--nh-gold); background: rgba(200,162,75,.1); }
+  .db-kieu__the--mon { background: linear-gradient(135deg, rgba(200,162,75,.14), rgba(200,162,75,.04)); }
+  .db-kieu__icon { flex: 0 0 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--nh-espresso); color: var(--nh-gold-soft); font-size: 1.1rem; }
+  .db-kieu__the--mon .db-kieu__icon { background: var(--nh-gold); color: var(--nh-espresso); }
+  .db-kieu__chu { flex: 1; display: flex; flex-direction: column; gap: .2rem; }
+  .db-kieu__chu b { font-size: 1rem; color: var(--nh-espresso); }
+  .db-kieu__chu span { font-size: .84rem; color: var(--nh-muted, #7a6a5a); line-height: 1.4; }
+  .db-kieu__mui { color: var(--nh-gold); }
+  @media (max-width: 640px) { .db-kieu__luoi { grid-template-columns: 1fr; } }
+
+  /* ---------- Goi kem cho tron bua: dung chung giao dien .ct-kem / .ct-mon cua
+     trang chi tiet mon (/chi-tiet-mon.css), chi chinh khoang cach cho vua buoc nay. */
+  #dbGoiKem { margin-top: 1.4rem; padding: 1.4rem; }
+  #dbGoiKem[hidden] { display: none; }
+  #dbGoiKem .ct-kem__dau p { margin-bottom: 1.1rem; }
+  /* Cot buoc chon mon hep hon trang chi tiet: nhan vi tri nho lai de khong bi cat "CANH AN K..." */
+  #dbGoiKem .ct-mon__vitri { font-size: .62rem; letter-spacing: .03em; padding: .22rem .5rem; top: 8px; left: 8px; max-width: calc(100% - 46px); }
+  #dbGoiKem .ct-mon__tick { top: 8px; right: 8px; width: 26px; height: 26px; }
+
   /* ---------- Nut dieu huong ---------- */
   .db-dieuhuong { display: flex; gap: .8rem; justify-content: space-between; margin-top: 1.8rem; flex-wrap: wrap; }
   .db-dieuhuong .nh-btn { flex: 1; justify-content: center; min-width: 150px; }
@@ -507,15 +540,36 @@ var tenMonDich = function (m) {
               <div class="sdb__tomtat" id="dbTomTatBan"><%= t('dat_ban_moi.dang_tai') %></div>
             </div>
 
+            <%# Chon xong ban: khach chon luon "chi dat cho" (bo qua buoc goi mon) hay
+                "dat cho + dat mon" thay vi bam Tiep tuc roi moi gap buoc goi mon. %>
+            <div class="db-kieu" id="dbKieu">
+              <p class="db-kieu__hoi"><%= t('dat_ban_moi.kieu_hoi') %></p>
+              <div class="db-kieu__luoi">
+                <button type="button" class="db-kieu__the" data-kieu="cho" disabled>
+                  <span class="db-kieu__icon"><i class="fas fa-chair"></i></span>
+                  <span class="db-kieu__chu">
+                    <b><%= t('dat_ban_moi.kieu_cho') %></b>
+                    <span><%= t('dat_ban_moi.kieu_cho_mo_ta') %></span>
+                  </span>
+                  <i class="fas fa-arrow-right db-kieu__mui" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="db-kieu__the db-kieu__the--mon" data-kieu="mon" disabled>
+                  <span class="db-kieu__icon"><i class="fas fa-utensils"></i></span>
+                  <span class="db-kieu__chu">
+                    <b><%= t('dat_ban_moi.kieu_mon') %></b>
+                    <span><%= t('dat_ban_moi.kieu_mon_mo_ta') %></span>
+                  </span>
+                  <i class="fas fa-arrow-right db-kieu__mui" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
             <div class="db-dieuhuong">
               <button type="button" class="nh-btn nh-btn--outline" data-lui="1">
                 <i class="fas fa-arrow-left"></i> <%= t('dat_ban_moi.quay_lai') %>
               </button>
               <button type="button" class="nh-btn nh-btn--outline" id="dbTuXep">
                 <i class="fas fa-magic"></i> <%= t('dat_ban_moi.de_nha_hang_xep') %>
-              </button>
-              <button type="button" class="nh-btn nh-btn--gold" id="dbTiep2" disabled>
-                <%= t('dat_ban_moi.tiep_tuc') %> <i class="fas fa-arrow-right"></i>
               </button>
             </div>
           </div>
@@ -584,6 +638,33 @@ var tenMonDich = function (m) {
                 <span id="dbSelectedTongTien" style="color:var(--nh-gold)">0 ₫</span>
               </div>
               <div class="db-selected-list" id="dbSelectedList"></div>
+            </div>
+
+            <!-- GỌI KÈM CHO TRỌN BỮA: giống trang chi tiết món (services/goiYAnKemService.js -
+                 quy tắc bếp + lift từ lịch sử đơn), tính trên cả bộ món khách đang chọn
+                 (GET /api/dat-ban/goi-y-kem). Chưa chọn món hoặc không có gợi ý thì ẩn. -->
+            <div class="ct-kem" id="dbGoiKem" hidden
+                 data-bep="<%= t('chi_tiet.c_bep_truong') %>"
+                 data-xem="<%= t('chi_tiet.c_xem_mon') %>"
+                 data-chua-chon="<%= t('chi_tiet.c_chua_chon') %>"
+                 data-da-chon="<%= t('dat_ban_moi.goi_kem_da_chon') %>">
+              <div class="ct-kem__dau">
+                <div>
+                  <span class="nh-eyebrow nh-eyebrow--sm"><%= t('chi_tiet.c_goi_y_eyebrow') %></span>
+                  <h3><%= t('chi_tiet.c_goi_kem') %></h3>
+                  <p><%= t('dat_ban_moi.goi_kem_p') %></p>
+                </div>
+              </div>
+              <div class="ct-kem__luoi" id="dbGoiKemLuoi"></div>
+              <div class="ct-kem__tong" id="dbGoiKemTong">
+                <div class="ct-kem__tong-chu">
+                  <span id="dbGoiKemDong"><%= t('chi_tiet.c_chua_chon') %></span>
+                  <b id="dbGoiKemTien"></b>
+                </div>
+                <button type="button" class="nh-btn nh-btn--gold" id="dbGoiKemThem" disabled>
+                  <i class="fas fa-plus"></i> <span><%= t('dat_ban_moi.goi_kem_them') %></span>
+                </button>
+              </div>
             </div>
 
             <div class="db-dieuhuong">
@@ -766,6 +847,7 @@ var tenMonDich = function (m) {
   */
   var S = {
     buoc: 'cs',
+    kieuDat: null,   // 'cho' = chi giu ban | 'mon' = dat cho + goi mon truoc (chon o buoc 2)
     ngay: document.getElementById('dbNgay').value,
     soKhach: 0,
     khuVuc: document.getElementById('dbKhuVuc').value, // co the duoc chon san qua ?khu_vuc= (trang /khong-gian)
@@ -780,7 +862,13 @@ var tenMonDich = function (m) {
   };
 
   // Buoc 'cs' (Xem chinh sach dat ban) luon nam dau tien. Buoc 2 chi ton tai khi cho phep tu chon ban.
-  var BUOC = CF.cho_chon_ban ? ['cs', 1, 2, 'mon', 3, 4] : ['cs', 1, 'mon', 3, 4];
+  // Buoc 'mon' bien mat khi khach chon "Chi dat cho" o buoc chon ban (S.kieuDat).
+  var BUOC;
+  function dungBuoc() {
+    BUOC = ['cs', 1].concat(CF.cho_chon_ban ? [2] : [])
+      .concat(S.kieuDat === 'cho' ? [] : ['mon']).concat([3, 4]);
+  }
+  dungBuoc();
   var TEN_BUOC = {
     'cs': T['dat_ban_moi.b_cs_ngan'],
     1: T['dat_ban_moi.b1_ngan'] || 'Thời gian',
@@ -1312,7 +1400,7 @@ var tenMonDich = function (m) {
 
     if (!S.ban.length) {
       o.appendChild(document.createTextNode(T['dat_ban_moi.chua_chon_ban']));
-      $('dbTiep2').disabled = false;
+      batChonKieu(true);
       return;
     }
 
@@ -1360,15 +1448,43 @@ var tenMonDich = function (m) {
       o.appendChild(chu('span', null, T['dat_ban_moi.du_cho']));
     }
 
-    $('dbTiep2').disabled = !hopLe;
+    batChonKieu(hopLe);
   }
 
+  // ---- Chon ban xong: "Chi dat cho" hay "Dat cho + dat mon" ----
+  // Thay cho nut Tiep tuc: khach quyet dinh luon co goi mon truoc khong. Chi dat
+  // cho thi bo han buoc Goi mon (khoi thanh buoc) va xoa mon da chon (neu quay lai).
+  function batChonKieu(bat) {
+    document.querySelectorAll('#dbKieu [data-kieu]').forEach(function (n) {
+      n.disabled = !bat;
+      n.classList.toggle('is-chon', n.getAttribute('data-kieu') === S.kieuDat);
+    });
+  }
+  document.querySelectorAll('#dbKieu [data-kieu]').forEach(function (n) {
+    n.addEventListener('click', function () {
+      S.kieuDat = n.getAttribute('data-kieu');
+      if (S.kieuDat === 'cho' && Object.keys(S.mon || {}).length) {
+        S.mon = {};
+        capNhatGiaoDienMon();
+      }
+      dungBuoc();
+      batChonKieu(true);
+      den(tienTu(2));
+    });
+  });
+
+  // "De nha hang xep": bo ban da chon, roi khach van chon cach dat ben duoi.
   $('dbTuXep').addEventListener('click', function () {
     S.ban = [];
     if (dieuKhienSoDo && dieuKhienSoDo.xoaChon) dieuKhienSoDo.xoaChon();
-    den(tienTu(2));
+    batChonKieu(true);
+    var kieu = $('dbKieu');
+    if (kieu) {
+      kieu.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var dau = kieu.querySelector('[data-kieu]');
+      if (dau) dau.focus({ preventScroll: true });
+    }
   });
-  $('dbTiep2').addEventListener('click', function () { den(tienTu(2)); });
 
   // -------------------------------------------------------------- bước GỌI MÓN
 
@@ -1882,6 +1998,112 @@ var tenMonDich = function (m) {
     } else {
       veTomTat();
     }
+    capNhatGoiYMon();
+  }
+
+  // ---- Goi kem cho tron bua (GET /api/dat-ban/goi-y-kem) ----
+  // Giong trang chi tiet mon: the mon co nhan vi tri, ly do (lift / bep truong),
+  // bam the de chon, roi "Them vao mon goi truoc" mot lan. Chi goi y mon CO trong
+  // thuc don dat ban (ten da dich, gia, anh lay tu the mon tren trang).
+  var MON_TRANG = {};
+  document.querySelectorAll('.btn-tang-mon').forEach(function (b) {
+    var the = b.closest('.db-dish-card');
+    var anh = the && the.querySelector('.db-dish-thumb img');
+    MON_TRANG[b.getAttribute('data-id')] = {
+      ten: b.getAttribute('data-ten'), gia: Number(b.getAttribute('data-gia') || 0),
+      anh: anh ? anh.getAttribute('src') : ''
+    };
+  });
+  var henGoiY = null, luotGoiY = 0, khoaGoiY = '';
+  function capNhatGoiYMon() {
+    clearTimeout(henGoiY);
+    henGoiY = setTimeout(taiGoiYMon, 300);
+  }
+  function chonGoiKem() {
+    var hop = $('dbGoiKem');
+    return hop ? Array.prototype.filter.call(hop.querySelectorAll('.ct-mon__chon'), function (c) { return c.checked; }) : [];
+  }
+  function veTongGoiKem() {
+    var hop = $('dbGoiKem');
+    if (!hop) return;
+    var ds = chonGoiKem();
+    var tong = ds.reduce(function (s, c) { return s + Number(c.getAttribute('data-gia') || 0); }, 0);
+    $('dbGoiKemTong').classList.toggle('is-on', ds.length > 0);
+    $('dbGoiKemDong').textContent = ds.length ? hop.dataset.daChon.replace('{n}', ds.length) : hop.dataset.chuaChon;
+    $('dbGoiKemTien').textContent = ds.length ? tien(tong) : '';
+    $('dbGoiKemThem').disabled = !ds.length;
+  }
+  async function taiGoiYMon() {
+    var hop = $('dbGoiKem'), luoi = $('dbGoiKemLuoi');
+    if (!hop) return;
+    var ids = Object.keys(S.mon || {}).map(Number).filter(Boolean).sort(function (a, b) { return a - b; });
+    var khoa = ids.join(',');
+    if (khoa === khoaGoiY && !hop.hidden) return; // chi doi so luong - giu nguyen the dang chon
+    khoaGoiY = khoa;
+    var luot = ++luotGoiY;
+    if (!ids.length) { hop.hidden = true; return; }
+    try {
+      var kq = await fetch('/api/dat-ban/goi-y-kem?ids=' + khoa).then(function (r) { return r.json(); });
+      if (luot !== luotGoiY) return; // da co lan goi moi hon
+      var ds = ((kq && kq.goi_y) || []).filter(function (m) {
+        var id = String(Number(m.id_mon));
+        return MON_TRANG[id] && !S.mon[id];
+      }).slice(0, 5);
+      if (!ds.length) { hop.hidden = true; return; }
+      luoi.innerHTML = '';
+      ds.forEach(function (m) {
+        var id = String(Number(m.id_mon)), mt = MON_TRANG[id];
+        var the = chu('label', 'ct-mon');
+        var o = document.createElement('input');
+        o.type = 'checkbox'; o.className = 'ct-mon__chon'; o.value = id;
+        o.setAttribute('data-gia', mt.gia);
+        o.addEventListener('change', veTongGoiKem);
+        the.appendChild(o);
+        if (m.nhan) the.appendChild(chu('span', 'ct-mon__vitri', m.nhan));
+        var tick = chu('span', 'ct-mon__tick'); tick.setAttribute('aria-hidden', 'true');
+        tick.innerHTML = '<i class="fas fa-check"></i>';
+        the.appendChild(tick);
+        var khungAnh = chu('span', 'ct-mon__anh');
+        var img = document.createElement('img');
+        img.alt = ''; img.loading = 'lazy'; img.src = mt.anh || '/mon-thay-the.svg';
+        img.onerror = function () { this.onerror = null; this.src = '/mon-thay-the.svg'; };
+        khungAnh.appendChild(img);
+        the.appendChild(khungAnh);
+        var than = chu('span', 'ct-mon__than');
+        than.appendChild(chu('span', 'ct-mon__ten', mt.ten));
+        than.appendChild(chu('span', 'ct-mon__gia', tien(mt.gia)));
+        // Mo ta huong vi + vi sao hop (services/moTaAnKem.js) thay cho so lieu lift.
+        var lyDo = chu('span', 'ct-mon__lydo');
+        lyDo.innerHTML = '<i class="fas fa-utensils"></i> ';
+        lyDo.appendChild(document.createTextNode(m.mo_ta || hop.dataset.bep));
+        than.appendChild(lyDo);
+        the.appendChild(than);
+        // Xem mon mo tab moi: khong mat cac buoc dat ban dang lam do.
+        var xem = chu('a', 'ct-mon__xem', hop.dataset.xem);
+        xem.href = '/detail?monid=' + id; xem.target = '_blank'; xem.rel = 'noopener';
+        xem.addEventListener('click', function (e) { e.stopPropagation(); });
+        the.appendChild(xem);
+        luoi.appendChild(the);
+      });
+      veTongGoiKem();
+      hop.hidden = false;
+    } catch (e) {
+      // Goi y loi thi im lang - khong duoc chan khach dat ban.
+      if (luot === luotGoiY) { hop.hidden = true; khoaGoiY = ''; }
+    }
+  }
+  if ($('dbGoiKemThem')) {
+    $('dbGoiKemThem').addEventListener('click', function () {
+      chonGoiKem().forEach(function (c) {
+        var mt = MON_TRANG[c.value];
+        if (!mt) return;
+        if (!S.mon[c.value]) S.mon[c.value] = { id_mon: c.value, name_mon: mt.ten, gia_mon: mt.gia, soluong: 0 };
+        S.mon[c.value].soluong += 1;
+      });
+      capNhatGiaoDienMon();
+      var tray = $('dbSelectedTray');
+      if (tray) tray.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
   }
 
   // Loc loai mon
@@ -1915,7 +2137,12 @@ var tenMonDich = function (m) {
   $('dbBoQuaMon').addEventListener('click', function () {
     S.mon = {};
     capNhatGiaoDienMon();
-    den(tienTu('mon'));
+    // Tinh buoc sau TRUOC khi bo 'mon' khoi danh sach buoc.
+    var sau = tienTu('mon');
+    S.kieuDat = 'cho';
+    dungBuoc();
+    batChonKieu(true);
+    den(sau);
   });
   $('dbTiepMon').addEventListener('click', function () {
     den(tienTu('mon'));
@@ -2127,6 +2354,7 @@ var tenMonDich = function (m) {
       : (S.goiY ? S.goiY.ban.map(function (b) { return b.ten; }).join(', ') : T['dat_ban_moi.nha_hang_xep']));
 
     var dsMon = Object.values(S.mon);
+    muc(T['dat_ban_moi.hinh_thuc'], dsMon.length ? T['dat_ban_moi.kieu_mon'] : T['dat_ban_moi.kieu_cho']);
     if (dsMon.length > 0) {
       var dsMonChuoi = dsMon.map(function (m) { return tenMonId(m) + ' x' + m.soluong; }).join(', ');
       var tongTienMon = dsMon.reduce(function (s, m) { return s + (m.soluong * m.gia_mon); }, 0);
