@@ -11,6 +11,10 @@
  * Tuan tinh tu thu Hai den Chu nhat.
  */
 (function () {
+  // Nap 2 lan (trang tu nap + footer khu nhan vien cung nap) thi chi chay lan dau,
+  // neu khong hang "Chon nhanh" bi lap doi.
+  if (window.__locNgayDaChay) return;
+  window.__locNgayDaChay = true;
   var p2 = function (n) { return String(n).padStart(2, '0'); };
   var chuoi = function (d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
   var cong = function (d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; };

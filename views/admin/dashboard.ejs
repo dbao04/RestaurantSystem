@@ -1,23 +1,19 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard phân tích &amp; Hỗ trợ ra quyết định — Nhà Hàng Bảo Đoàn</title>
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,400;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  
-  <!-- Font Awesome 6 -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  
-  <!-- Chart.js -->
-  <script src="/chart.umd.js"></script>
-
-  <style>
-    :root {
+<%
+  /* Dashboard phan tich nam TRONG khung quan ly (thanh ben + thanh tren) nhu cac
+     chuc nang khac. Tai khoan nhan vien (Ban dieu hanh) -> khung khu nhan vien;
+     tai khoan quan tri -> khung trang quan tri. */
+  var xemBangStaff = (typeof isStaff !== "undefined" && isStaff) ||
+                     !!(session && session.stafflogin && !session.adminlogin);
+%>
+<% if (xemBangStaff) { %>
+  <%- include("../staff/partials/header", { activePage: "analytics", staffName: session.staffName || session.adminname }) %>
+<% } else { %>
+  <%- include("partials/header", { title: "Dashboard phân tích", activePage: "analytics" }) %>
+<% } %>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,400;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="/chart.umd.js"></script>
+<style>
+    .nh-wrap {
       --nh-espresso: #221711;
       --nh-espresso-2: #2d1f17;
       --nh-espresso-3: #3b2a20;
@@ -55,136 +51,16 @@
       --nh-shadow: 0 10px 30px -8px rgba(34, 23, 17, 0.08);
       --nh-shadow-lg: 0 20px 40px -12px rgba(34, 23, 17, 0.12);
     }
-
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--nh-cream);
+    .nh-wrap, .nh-wrap * { box-sizing: border-box; }
+    .nh-wrap {
       color: var(--nh-ink);
       font-family: var(--nh-sans);
       -webkit-font-smoothing: antialiased;
       line-height: 1.5;
     }
 
-    /* ------------------------------------------------------------- HEADER */
-    header.nh-topbar {
-      background: linear-gradient(135deg, var(--nh-espresso) 0%, var(--nh-espresso-2) 60%, var(--nh-espresso-3) 100%);
-      color: #fff;
-      padding: 16px 32px;
-      border-bottom: 2px solid var(--nh-gold);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      backdrop-filter: blur(10px);
-    }
-    .nh-topbar__inner {
-      max-width: 1560px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    .nh-topbar__brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      text-decoration: none;
-      color: inherit;
-    }
-    .nh-topbar__logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: rgba(200, 162, 75, 0.15);
-      border: 1px solid rgba(200, 162, 75, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 6px;
-      box-shadow: inset 0 0 12px rgba(200, 162, 75, 0.2);
-    }
-    .nh-topbar__logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      filter: brightness(0) invert(1) sepia(1) saturate(5) hue-rotate(5deg);
-    }
-    .nh-topbar__titles h1 {
-      margin: 0;
-      font-family: var(--nh-serif);
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .nh-badge-layer {
-      background: linear-gradient(135deg, var(--nh-gold), var(--nh-gold-dark));
-      color: #1f160e;
-      font-family: var(--nh-sans);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 9px;
-      border-radius: 20px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .nh-topbar__sub {
-      font-size: 12.5px;
-      color: rgba(255, 255, 255, 0.7);
-      margin-top: 3px;
-    }
-    .nh-topbar__sub b {
-      color: var(--nh-gold-light);
-      font-weight: 600;
-    }
-
-    .nh-topbar__nav {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .nh-topbar__nav a {
-      color: #fff;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 8px 14px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: var(--nh-radius-sm);
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: all 0.2s ease;
-    }
-    .nh-topbar__nav a i {
-      color: var(--nh-gold);
-      font-size: 12px;
-      transition: transform 0.2s;
-    }
-    .nh-topbar__nav a:hover {
-      background: rgba(200, 162, 75, 0.22);
-      border-color: var(--nh-gold);
-      color: #fff;
-      transform: translateY(-1px);
-    }
-    .nh-topbar__nav a:hover i {
-      transform: scale(1.15);
-    }
-
     /* ------------------------------------------------------------- WRAPPER */
-    .nh-wrap {
-      max-width: 1560px;
-      margin: 0 auto;
-      padding: 26px 32px 80px;
-    }
+    .nh-wrap { padding: 0 0 40px; }
 
     /* ------------------------------------------------------------- FILTER BAR */
     .nh-filter {
@@ -377,8 +253,7 @@
 
     @media (max-width: 768px) {
       .nh-grid--2, .nh-grid--3 { grid-template-columns: 1fr; }
-      .nh-wrap { padding: 16px; }
-      header.nh-topbar { padding: 14px 16px; }
+      .nh-wrap { padding: 0 0 24px; }
     }
 
     .nh-card {
@@ -540,45 +415,18 @@
     .loading-state i {
       color: var(--nh-gold);
     }
-  </style>
-  <script src="/thong-bao-dep.js?v=3"></script>
-  <script src="/hien-mat-khau.js?v=3"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/font-he-thong.css?v=1">
-</head>
-<body>
+</style>
 
-  <!-- ========================================================= TOPBAR -->
-  <header class="nh-topbar">
-    <div class="nh-topbar__inner">
-      <a class="nh-topbar__brand" href="/admin">
-        <div class="nh-topbar__logo">
-          <img src="/logo.svg" alt="Logo">
-        </div>
-        <div class="nh-topbar__titles">
-          <h1>
-            Nhà Hàng Bảo Đoàn
-            <span class="nh-badge-layer">Tầng 2 &bull; Phân tích dữ liệu</span>
-          </h1>
-          <div class="nh-topbar__sub">
-            Dashboard Phân Tích Vận Hành &amp; Hỗ Trợ Ra Quyết Định &bull; Xin chào <b><%= tenNguoiDung %></b>
-          </div>
-        </div>
-      </a>
-
-      <nav class="nh-topbar__nav">
-        <a href="/admin"><i class="fas fa-gauge-high"></i> Trang quản trị</a>
-        <a href="/du-bao"><i class="fas fa-brain"></i> Dự báo AI</a>
-        <a href="/so-do-ban"><i class="fas fa-chair"></i> Sơ đồ bàn</a>
-        <a href="/kds"><i class="fas fa-fire-burner"></i> Bếp KDS</a>
-        <a href="/staff"><i class="fas fa-users-gear"></i> Nhân viên</a>
-        <a href="/" target="_blank"><i class="fas fa-store"></i> Trang chủ</a>
-      </nav>
-    </div>
-  </header>
 
   <!-- ========================================================= MAIN CONTAINER -->
   <div class="nh-wrap">
+  <!-- Tieu de trang (thay cho thanh tieu de rieng truoc day) -->
+  <div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="h3 mb-1 text-gray-800"><i class="fas fa-chart-pie" style="color:#c8a24b"></i> Dashboard phân tích &amp; Hỗ trợ ra quyết định</h1>
+      <div class="text-muted small">Phân tích vận hành, doanh thu và hiệu quả kinh doanh · Xin chào <b><%= tenNguoiDung %></b></div>
+    </div>
+  </div>
     
     <!-- Filter Toolbar -->
     <div class="nh-filter">
@@ -1286,5 +1134,8 @@ dongBoNutNhanh();
 taiLai();
 </script>
 <script src="/loc-ngay.js"></script>
-</body>
-</html>
+<% if (xemBangStaff) { %>
+  <%- include("../staff/partials/footer") %>
+<% } else { %>
+  <%- include("partials/footer") %>
+<% } %>
