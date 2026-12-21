@@ -282,35 +282,76 @@ function hopLop(x, y, ten, thuocTinh = [], phuongThuc = [], { w = null, khuonMau
 }
 
 /**
- * Mot bang trong luoc do CSDL.
- *
- * `cot` la mang chuoi, co the mo dau bang 'PK ' hoac 'FK ' de danh dau khoa -
- * phan danh dau duoc tach ra ve rieng bang mau nhan, phan con lai la ten cot.
+ * Kieu du lieu cua tung cot, sinh tu ban sao CSDL bang `tao-kieu-cot.js`.
+ * Thieu tep thi hop bang van ve duoc, chi khong co cot kieu du lieu.
  */
-function hopBang(x, y, ten, cot = [], { w = null, lop = '' } = {}) {
+let KIEU_COT = {};
+try { KIEU_COT = require('./kieu-cot.json'); } catch (_) { /* chua sinh */ }
+
+/** Rut gon kieu cho vua hop: enum('a','b',...) chi con 'enum'. */
+const gonKieu = (k) => (/^(enum|set)\(/.test(k) ? k.slice(0, k.indexOf('(')) : k);
+
+/** Bieu tuong chia khoa kieu Visual Paradigm: vang la khoa chinh, xanh la khoa ngoai. */
+function chiaKhoa(cx, cy, loai) {
+  return `<g class="khoa-${loai}">` +
+    `<circle cx="${cx - 3}" cy="${cy}" r="2.7"/>` +
+    `<path d="M${cx - 0.3},${cy} H${cx + 5.6} M${cx + 3},${cy} v2.4 M${cx + 5.2},${cy} v2.8"/>` +
+    `</g>`;
+}
+
+const CAO_DONG_VP = 17;
+
+/**
+ * Mot thuc the (bang) trong luoc do CSDL, ve theo kieu Visual Paradigm:
+ * ngan ten mau xanh, cot khoa chinh dung dau va ngan cach bang mot vach,
+ * moi cot co bieu tuong chia khoa (PK vang, FK xanh), ten cot va kieu du lieu.
+ *
+ * `cot` la mang chuoi, co the mo dau bang 'PK ', 'FK ' hoac 'PF ' (vua la khoa
+ * chinh vua la khoa ngoai). Kieu du lieu tra trong kieu-cot.json theo ten bang;
+ * bang khong co trong tep (vd. bang minh hoa trong chu giai) thi bo cot kieu.
+ * `lop: 'phu'` ve vien dut mau xam: bang tham chieu tu phan he khac hoac bang
+ * cau hinh khong co khoa ngoai.
+ */
+function hopBang(x, y, ten, cot = [], { w = null, lop = '', kieu = true } = {}) {
   const tach = cot.map((c) => {
     const m = /^(PK|FK|PF)\s+(.*)$/.exec(String(c));
     return m ? { khoa: m[1], ten: m[2] } : { khoa: '', ten: String(c) };
   });
+  const loaiBang = KIEU_COT[ten] || {};
+  const coKieu = kieu;
+  tach.forEach((c) => {
+    const k = loaiBang[c.ten];
+    c.kieu = coKieu && k ? gonKieu(k.kieu) : '';
+  });
+  const soKhoa = tach.filter((c) => c.khoa === 'PK' || c.khoa === 'PF').length;
+
+  const rongTen = Math.max(0, ...tach.map((c) => Math.ceil(rongChu(c.ten, 10.5))));
+  const rongKieu = Math.max(0, ...tach.map((c) => (c.kieu ? Math.ceil(rongChu(c.kieu, 10)) : 0)));
+  const xKieu = 24 + rongTen + 14;
   const rong = w || Math.max(
     124,
-    Math.ceil(rongChu(ten, 12)) + 26,
-    ...tach.map((c) => Math.ceil(rongChu(c.ten, 10.5)) + (c.khoa ? 46 : 24))
+    Math.ceil(rongChu(ten, 12)) + 30,
+    xKieu + rongKieu + 10
   );
-  const cao = CAO_DAU + tach.length * CAO_DONG + 6;
+  const vach = soKhoa && soKhoa < tach.length ? 4 : 0;
+  const cao = CAO_DAU + tach.length * CAO_DONG_VP + vach + 5;
+
+  const dong = tach.map((c, i) => {
+    const yGiua = y + CAO_DAU + 3 + i * CAO_DONG_VP + (i >= soKhoa ? vach : 0) + CAO_DONG_VP / 2;
+    const icon = c.khoa === 'PK' || c.khoa === 'PF' ? chiaKhoa(x + 12, yGiua, 'pk')
+      : c.khoa === 'FK' ? chiaKhoa(x + 12, yGiua, 'fk') : '';
+    return icon +
+      `<text class="tx-cot${c.khoa === 'PK' || c.khoa === 'PF' ? ' cot-pk' : ''}" x="${x + 24}" y="${yGiua + 3.6}">${esc(c.ten)}</text>` +
+      (c.kieu ? `<text class="tx-kieu" x="${x + xKieu}" y="${yGiua + 3.6}">${esc(c.kieu)}</text>` : '');
+  }).join('');
+  const yVach = y + CAO_DAU + 3 + soKhoa * CAO_DONG_VP + vach / 2;
 
   const than =
-    `<rect class="vien" x="${x}" y="${y}" width="${rong}" height="${cao}" rx="3"/>` +
-    `<rect class="ngan-ten" x="${x}" y="${y}" width="${rong}" height="${CAO_DAU}" rx="3"/>` +
+    `<rect class="vien" x="${x}" y="${y}" width="${rong}" height="${cao}"/>` +
+    `<rect class="ngan-ten" x="${x}" y="${y}" width="${rong}" height="${CAO_DAU}"/>` +
     `<text class="tx-bang-ten" x="${x + rong / 2}" y="${y + 16}">${esc(ten)}</text>` +
-    `<line x1="${x}" y1="${y + CAO_DAU}" x2="${x + rong}" y2="${y + CAO_DAU}"/>` +
-    tach.map((c, i) => {
-      const yy = y + CAO_DAU + 13 + i * CAO_DONG;
-      const nhan = c.khoa
-        ? `<text class="tx-khoa" x="${x + 8}" y="${yy}">${esc(c.khoa)}</text>`
-        : '';
-      return nhan + `<text class="tx-cot" x="${x + (c.khoa ? 30 : 10)}" y="${yy}">${esc(c.ten)}</text>`;
-    }).join('');
+    (vach ? `<line class="vach-khoa" x1="${x}" y1="${yVach}" x2="${x + rong}" y2="${yVach}"/>` : '') +
+    dong;
 
   return {
     svg: `<g class="bang ${lop}">${than}</g>`,
@@ -319,11 +360,18 @@ function hopBang(x, y, ten, cot = [], { w = null, lop = '' } = {}) {
 }
 
 /**
- * Duong quan he giua hai bang (ky phap chan quaa - crow's foot).
+ * Duong quan he giua hai thuc the, ky phap Information Engineering nhu
+ * Visual Paradigm ve: moi dau mut gom ky hieu so luong toi thieu (vong tron =
+ * 0, vach = 1) dat xa hop, va so luong toi da (vach = 1, chan qua = nhieu)
+ * dat sat hop.
  *
  * `diem` la duong gap khuc do nguoi goi dat; huong cua dau mut suy tu doan
- * dau va doan cuoi nen khong phai khai bao them. `dau` / `cuoi` nhan gia tri
- * 'mot' (mot ban ghi) hoac 'nhieu' (nhieu ban ghi).
+ * dau va doan cuoi. `dau` / `cuoi` la mot trong:
+ *   'mot'        ||  dung mot (bat buoc)
+ *   'khong-mot'  o|  khong hoac mot
+ *   'nhieu'      o<  khong hoac nhieu (mac dinh cho phia bang con)
+ *   'mot-nhieu'  |<  mot hoac nhieu
+ *   null             khong ve (dung trong chu giai)
  */
 function noiBang(diem, { dau = 'mot', cuoi = 'nhieu', nhan = null, viTriNhan = null } = {}) {
   const d = diem.map((p) => p.join(',')).join(' ');
@@ -331,20 +379,32 @@ function noiBang(diem, { dau = 'mot', cuoi = 'nhieu', nhan = null, viTriNhan = n
     const dx = b[0] - a[0], dy = b[1] - a[1];
     return Math.abs(dx) >= Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)];
   };
-  // `hDau` va `hCuoi` deu la vector TRO RA NGOAI hop, nen dau mut ve theo dung
-  // chieu do - ve nguoc lai la ky hieu nam de len ten cot ben trong hop.
-  const mut = (p, [hx, hy], loai) => {
-    const L = 11, R = 7;
-    const gx = hx, gy = hy;                // huong tro ra ngoai hop
-    if (loai === 'nhieu') {
-      const [px, py] = [-gy, gx];          // vector vuong goc
-      return [0, 1, -1].map((k) =>
-        `<line x1="${p[0]}" y1="${p[1]}" x2="${p[0] + gx * L + px * R * k}" y2="${p[1] + gy * L + py * R * k}"/>`
+  // `g` la vector TRO RA NGOAI hop (tu canh hop di doc theo duong noi).
+  const mut = (p, g, loai) => {
+    if (!loai) return '';                  // null: khong ve ky hieu o dau nay
+    const [gx, gy] = g, [px, py] = [-gy, gx];
+    const tai = (t) => [p[0] + gx * t, p[1] + gy * t];
+    const vachTai = (t) => {
+      const [a, b] = tai(t);
+      return `<line x1="${a - px * 6}" y1="${b - py * 6}" x2="${a + px * 6}" y2="${b + py * 6}"/>`;
+    };
+    const vongTai = (t) => {
+      const [a, b] = tai(t);
+      return `<circle class="vong" cx="${a}" cy="${b}" r="4.2"/>`;
+    };
+    // Chan qua: ba ngon xoe ra tai canh hop, chum lai cach hop 12 don vi.
+    const chanQua = () => {
+      const [a, b] = tai(12);
+      return [-1, 0, 1].map((k) =>
+        `<line x1="${p[0] + px * 7 * k}" y1="${p[1] + py * 7 * k}" x2="${a}" y2="${b}"/>`
       ).join('');
+    };
+    switch (loai) {
+      case 'nhieu': return chanQua() + vongTai(18.5);
+      case 'mot-nhieu': return chanQua() + vachTai(16);
+      case 'khong-mot': return vachTai(7) + vongTai(15);
+      default: return vachTai(7) + vachTai(12);
     }
-    const [px, py] = [-gy, gx];
-    return `<line x1="${p[0] + gx * L - px * R}" y1="${p[1] + gy * L - py * R}" ` +
-           `x2="${p[0] + gx * L + px * R}" y2="${p[1] + gy * L + py * R}"/>`;
   };
   const hDau = huong(diem[0], diem[1]);
   const hCuoi = huong(diem[diem.length - 2], diem[diem.length - 1]).map((k) => -k);
@@ -555,18 +615,31 @@ text{fill:currentColor;font-family:var(--sans);}
 
 /* --- so do lop va luoc do CSDL --- */
 .tx-lop-ten{font-size:12.5px;font-weight:700;text-anchor:middle;}
-.tx-bang-ten{font-size:12px;font-weight:700;text-anchor:middle;font-family:var(--mono-svg);}
+.tx-bang-ten{font-size:12px;font-weight:700;text-anchor:middle;fill:#14243a;}
 .tx-lop{font-size:10.5px;}
 .tx-lop.pt{font-style:italic;}
-.tx-cot{font-size:10.5px;font-family:var(--mono-svg);}
+.tx-cot{font-size:10.5px;fill:#1b2733;}
+.tx-cot.cot-pk{font-weight:650;}
+.tx-kieu{font-size:10px;fill:#5d6b7c;}
 .tx-khoa{font-size:9.5px;font-weight:700;fill:var(--nhan);}
 .tx-boi{font-size:10px;fill:var(--muc-mo);text-anchor:middle;}
-.lop rect.vien,.bang rect.vien{fill:var(--giay);stroke:currentColor;stroke-width:1.25;}
-.lop rect.ngan-ten,.bang rect.ngan-ten{fill:var(--nhan-nen);stroke:currentColor;stroke-width:1.25;}
-.lop line,.bang line{stroke:currentColor;stroke-width:1.1;}
-.lop.phu rect.ngan-ten,.bang.phu rect.ngan-ten{fill:var(--giay-2);}
+.lop rect.vien{fill:var(--giay);stroke:currentColor;stroke-width:1.25;}
+.lop rect.ngan-ten{fill:var(--nhan-nen);stroke:currentColor;stroke-width:1.25;}
+.lop line{stroke:currentColor;stroke-width:1.1;}
+.lop.phu rect.ngan-ten{fill:var(--giay-2);}
+/* thuc the kieu Visual Paradigm: mau co dinh, khong theo theme trang */
+.bang rect.vien{fill:#f4f8fd;stroke:#4f6f9f;stroke-width:1.1;}
+.bang rect.ngan-ten{fill:#c6dbf2;stroke:#4f6f9f;stroke-width:1.1;}
+.bang line.vach-khoa{stroke:#8ea7c8;stroke-width:1;}
+.bang.phu rect.vien{fill:#f7f7f7;stroke:#8a8f96;stroke-dasharray:4 3;}
+.bang.phu rect.ngan-ten{fill:#e3e5e8;stroke:#8a8f96;stroke-dasharray:4 3;}
+.khoa-pk circle,.khoa-pk path{fill:none;stroke:#b8860b;stroke-width:1.5;}
+.khoa-pk circle{fill:#f2c230;}
+.khoa-fk circle,.khoa-fk path{fill:none;stroke:#3d6fb4;stroke-width:1.5;}
+.khoa-fk circle{fill:#9cc0ec;}
 .qh-lop{stroke:currentColor;stroke-width:1.15;fill:none;}
 .noi-bang line{stroke:currentColor;stroke-width:1.15;fill:none;}
+.noi-bang circle.vong{fill:var(--giay);stroke:currentColor;stroke-width:1.15;}
 .thoi{fill:var(--giay);stroke:currentColor;stroke-width:1.15;}
 .thoi.dac{fill:currentColor;}
 

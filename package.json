@@ -41,7 +41,7 @@
     "test:automation": "node scripts/test-toan-bo-he-thong.js",
     "test:all": "node scripts/test-toan-bo-he-thong.js",
     "test:manual": "start reports/manual-testing-checklist.html",
-    "test": "node --test --test-concurrency=1 tests/donVi.test.js tests/tichHop.test.js",
+    "test": "node --test --test-concurrency=1 tests/donVi.test.js tests/chatbotDatBan.test.js tests/tichHop.test.js",
     "taikhoan:setup": "node config/migrations/037_dat_lai_mat_khau.js",
     "vanhanh:setup": "node config/migrations/038_huy_mon_chuyen_ban.js",
     "test:donvi": "node --test tests/donVi.test.js",

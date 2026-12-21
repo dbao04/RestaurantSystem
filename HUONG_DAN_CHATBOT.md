@@ -482,8 +482,138 @@ Khách còn chấm 👍/👎 mỗi câu trả lời (`chatbot_hoi_thoai.huu_ich`
 - **Ghép thêm LLM ở tầng diễn đạt**: giữ nguyên tầng ②③④ (đảm bảo số liệu đúng
   và an toàn SQL), chỉ dùng mô hình ngôn ngữ để viết lại câu trả lời cho tự
   nhiên hơn. Kiến trúc hiện tại đã tách sẵn tầng ⑤ nên chỉ cần thay một hàm.
-- **Fine-tune PhoBERT** cho tầng ②, thêm một dòng vào bảng so sánh. Cần
-  `torch` + `transformers`; nên huấn luyện trên Google Colab rồi tải mô hình về.
 - **Nhận dạng giọng nói** cho khách quét QR tại bàn.
 - **Chuyển tiếp sang nhân viên thật** khi bot từ chối hai lượt liên tiếp — hệ
   thống đã có sẵn phân hệ chat người–người để nối vào.
+
+---
+
+## 14. Đặt bàn qua hội thoại — bot thực hiện nghiệp vụ
+
+Mã nguồn: `services/chatbotDatBan.js`, gắn vào `chatbotService.hoi()` **trước**
+mọi tầng khác (chỉ kênh khách, tiếng Việt). Kiểm thử: `tests/chatbotDatBan.test.js`.
+
+Bot không chỉ trả lời "đặt bàn thế nào" mà **đặt bàn thật** cho khách:
+
+```
+Khách: tối mai cho mình đặt bàn
+Bot:   Bạn đến lúc mấy giờ ạ?            [18h] [18h30] [19h] [20h]
+Khách: 7h
+Bot:   Bàn mình đặt cho bao nhiêu người ạ? [2 người] [4 người] ...
+Khách: 6 người, sinh nhật
+Bot:   Còn bàn! 📅 Thứ Hai 21/12 · 🕖 19:00–21:00 · 👥 6 khách · 🪑 S03
+       💰 Cọc 600.000đ (giờ cao điểm)     [Xác nhận đặt bàn] [Đổi giờ] [Hủy]
+Khách: (bấm Xác nhận)
+Bot:   ✅ Mã đặt bàn RSV-261221-XXXX — chờ nhà hàng xác nhận. [Xem chi tiết & QR]
+```
+
+### Máy trạng thái hội thoại
+
+| Trạng thái | Bot làm gì | Chuyển sang |
+|---|---|---|
+| THU_THAP | Hỏi lần lượt ngày → giờ → số khách (chỉ hỏi mục còn thiếu) | đủ 3 mục → KIEM_TRA |
+| KIEM_TRA | `reservationService.kiemTraKhaDung` — **chỉ đọc** | còn bàn → CHO_XAC_NHAN; hết bàn → đề xuất giờ khác → THU_THAP; vi phạm luật → báo + hỏi lại đúng mục sai |
+| CHO_XAC_NHAN | Tóm tắt + nút Xác nhận / Đổi giờ / Hủy | xác nhận → TAO_LUOT_DAT; khách đổi ý → KIEM_TRA lại |
+| TAO_LUOT_DAT | `reservationService.taoLuotDat` → trả mã đặt bàn | kết thúc |
+
+Bất cứ lúc nào: "hủy / thôi" xóa trạng thái. Hỏi chuyện khác giữa chừng ("có món
+chay không") thì bot trả lời bình thường nhưng **giữ** thông tin đang đặt; quá 20
+phút im lặng thì bỏ.
+
+### Trích thông tin bằng luật
+
+| Mục | Hiểu được |
+|---|---|
+| Ngày | hôm nay, tối nay, mai, ngày kia/mốt, thứ 2–7, chủ nhật, "thứ 6 tuần sau", 25/12, "ngày 31", "ngày 2 tháng 1" (đã qua → tháng/năm sau) |
+| Giờ | 19h, 7h30, 19:30, "7 giờ rưỡi tối", "12h trưa"; không ghi buổi thì 1–9h hiểu là chiều/tối; kế thừa buổi từ lượt trước ("đổi sang 8h" → 20:00) |
+| Số khách | "6 người", "bàn 4", "sáu người", "2 vợ chồng"; trả lời chỉ một con số thì hiểu theo mục đang hỏi |
+| Dịp | sinh nhật, kỷ niệm, tiếp khách/liên hoan, hẹn hò → lưu vào `occasion` |
+
+Bẫy tiếng Việt đã xử lý: "sang" (không dấu) vừa là **sáng** vừa là **sang** ("đổi
+sang 8h") → chỉ coi là buổi sáng khi đứng sau con số giờ hoặc đi với nay/mai.
+"bàn 7 giờ" là giờ, không phải bàn 7 người.
+
+Phân biệt **ý định đặt** với **câu hỏi chính sách**: "đặt bàn có cần cọc không",
+"làm sao để đặt bàn" → nhường kho kiến thức trả lời, không mở luồng đặt.
+
+### Nguyên tắc an toàn
+
+1. **Không ghi thẳng CSDL** — đi qua đúng service của form đặt bàn trên web, nên
+   giữ nguyên mọi luật: giờ mở cửa, đặt sát giờ, đặt quá xa, trần 30 khách online,
+   khách bị chặn / hay no-show, khóa ô bàn chống đặt trùng, tiền cọc.
+2. **Bắt buộc xác nhận tường minh** trước khi tạo lượt đặt; câu "có món chay
+   không" không bị hiểu thành "có = đồng ý" (biểu thức xác nhận neo cả câu).
+3. **Tên + SĐT lấy từ phiên đăng nhập** phía server; chưa đăng nhập thì bot vẫn
+   kiểm tra bàn trống nhưng mời đăng nhập trước khi giữ bàn (giống form web).
+4. Lượt đặt từ bot ghi `notes = 'Đặt qua trợ lý ảo (chatbot)'` → thống kê được
+   tỉ lệ đặt bàn qua chatbot. Có thông báo thời gian thực cho màn hình nhân viên.
+5. Quản lý tắt được bằng khóa `bat_dat_ban = false` trong thiết lập trợ lý.
+
+---
+
+## 15. Thực nghiệm học sâu trên GPU NVIDIA (CUDA): Transformer so với mô hình đang chạy
+
+Mã nguồn: `ml_service/chatbot/phobert/`
+- `xuat_du_lieu_phobert.py` (ở thư mục cha): xuất bộ dữ liệu + **chia tập y hệt** `phan_loai.py`.
+- `huan_luyen_phobert.py`: fine-tune trên GPU của máy, đo, xuất ONNX.
+- `Transformer_Colab_GPU.ipynb`: cùng quy trình cho máy không có GPU (Google Colab T4).
+- `nap_ket_qua_phobert.py` (thư mục cha): đưa kết quả vào bảng `chatbot_danh_gia` → hiện trên trang quản trị.
+
+### Câu hỏi thực nghiệm
+Mô hình học sâu tiền huấn luyện cho tiếng Việt có hiểu ý định tốt hơn
+TF-IDF + Hồi quy Logistic không, và phải trả giá bao nhiêu?
+
+### Thiết lập (công bằng tuyệt đối)
+- Cùng 4.447 câu / 37 ý định, **cùng cách chia theo nhóm mẫu câu** (3.279 train / 1.168 test, seed 20260804).
+- Cùng 3 thước đo: tập sinh chia nhóm, 67 câu viết tay, F1 có từ chối (+20 câu ngoài phạm vi).
+- Mô hình: **ViSoBERT** (`uitnlp/visobert`, UIT – ĐHQG TP.HCM, kiến trúc XLM-R, ~98 triệu tham số), tiền huấn
+  luyện trên văn bản **mạng xã hội** tiếng Việt (teencode, không dấu), hợp với tin nhắn chatbot.
+  PhoBERT (VinAI) chạy được bằng `--mo-hinh phobert` nhưng hiện là *gated repo* (cần đăng nhập Hugging Face).
+- Phần cứng: **NVIDIA GeForce RTX 3050 Laptop GPU 4 GB**, PyTorch 2.11 + **CUDA 12.8**.
+- Kỹ thuật GPU: AMP fp16 (Tensor Core), GradScaler, `torch.cuda.synchronize()` khi đo giờ.
+  6 epoch, batch 16, lr 3e-5, warmup 10%.
+
+### Kết quả
+
+| Mô hình | Test chia nhóm | Viết tay | F1 có từ chối (ngưỡng 0,45) | Huấn luyện | Dự đoán / câu (CPU) | Dung lượng |
+|---|---|---|---|---|---|---|
+| **ViSoBERT (fine-tune GPU)** | **64,04%** | **94,03%** | 86,00% (**90,80%** ở ngưỡng 0,85) | 149 giây (GPU) | 37,6 ms (ONNX) | 391 MB |
+| Hồi quy Logistic *(đang chạy)* | 52,05% | 92,54% | **90,31%** | 2 giây (CPU) | **0,19 ms** | ~2,6 MB |
+| Naive Bayes | 43,92% | 97,01% | 86,48% | 0,1 giây | 0,11 ms | |
+| SVM tuyến tính | 50,43% | 92,54% | 81,27% | 1,1 giây | 0,28 ms | |
+| kNN cosine | 40,58% | 83,58% | 72,50% | 0,3 giây | 0,47 ms | |
+| Nền (đoán nhãn phổ biến) | 3,00% | 16,42% | 0,59% | | | |
+
+**GPU so với CPU** (cùng việc huấn luyện ViSoBERT): GPU 121 ms/bước, CPU 2.456 ms/bước, tức
+**GPU nhanh hơn khoảng 20 lần**. Huấn luyện đủ trên GPU mất 2,5 phút, trên CPU ước tính khoảng 50 phút.
+Bộ nhớ GPU dùng đỉnh 2,15 GB. Bản ONNX cho kết quả khớp 100% với bản PyTorch.
+
+### Phân tích
+
+1. **Transformer hiểu cách diễn đạt mới tốt hơn rõ rệt:** +12 điểm trên tập chia nhóm (64% so với 52%).
+   Nhờ tiền huấn luyện, mô hình biết "còn bàn không" ≈ "có chỗ ngồi không" dù chưa từng thấy mẫu câu đó.
+2. **Nhưng "tự tin quá mức":** độ tin cậy trung bình trên câu ngoài phạm vi là 0,59, nên ở ngưỡng 0,45
+   nó từ chối kém hơn Logistic (86,0% so với 90,3%). Khi quét ngưỡng, 0,85 cho 90,8%, ngang Logistic.
+   Kết luận: **mỗi mô hình cần ngưỡng riêng**, không được dùng chung ngưỡng.
+3. **Cái giá:** dự đoán chậm hơn khoảng 200 lần (37,6 ms so với 0,19 ms), nặng hơn khoảng 150 lần, và huấn luyện
+   lại cần GPU.
+
+### Quyết định
+**Giữ Hồi quy Logistic cho bản chạy thật:** F1 có từ chối (chỉ số phản ánh đúng trải nghiệm người dùng)
+ngang nhau, trong khi Logistic chạy được trên máy chủ không có GPU (Railway) và nhẹ hơn rất nhiều.
+ViSoBERT được giữ làm **mô hình đối chứng**, đồng thời là hướng nâng cấp khi lượng câu hỏi thật tăng lên:
+chạy ONNX trên CPU (37 ms/câu vẫn chấp nhận được) cho những câu mà Logistic không chắc chắn.
+
+> Lưu ý trung thực: kết quả là **một lần chạy với một seed**. Muốn chắc chắn hơn thì chạy nhiều seed và
+> báo cáo trung bình ± độ lệch chuẩn.
+
+### Chạy lại
+```bat
+python -m ml_service.chatbot.xuat_du_lieu_phobert
+ml_service\chatbot\phobert\.venv\Scripts\python ml_service\chatbot\phobert\huan_luyen_phobert.py --mo-hinh visobert
+python -m ml_service.chatbot.nap_ket_qua_phobert visobert
+```
+Môi trường ảo `.venv` tách riêng (PyTorch CUDA khoảng 3 GB) để không đụng thư viện của ML service. Tạo lại bằng:
+`python -m venv ml_service\chatbot\phobert\.venv` rồi
+`pip install torch --index-url https://download.pytorch.org/whl/cu128` và
+`pip install "transformers>=4.40,<5" underthesea sentencepiece onnx onnxruntime scikit-learn pandas`.

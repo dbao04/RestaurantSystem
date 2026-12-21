@@ -1,0 +1,3252 @@
+{
+ "ban": {
+  "Id_ban": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "id_vitri": {
+   "kieu": "int(11)",
+   "null": false,
+   "fk": "vitri"
+  },
+  "number_ban": {
+   "kieu": "varchar(5)",
+   "null": false
+  },
+  "ghichu": {
+   "kieu": "text",
+   "null": true
+  },
+  "image": {
+   "kieu": "varchar(300)",
+   "null": true
+  },
+  "trangthai": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "so_cho": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "toa_do_x": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "toa_do_y": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "sesis_hien_tai": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "cap_nhat_luc": {
+   "kieu": "timestamp",
+   "null": true
+  },
+  "cho_dat_truoc": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "co_the_ghep": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "nhom_ghep": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "gan_cua_so": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "yen_tinh": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "phong_rieng": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "xe_lan": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "uu_tien_vip": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "ghi_chu_bao_tri": {
+   "kieu": "varchar(255)",
+   "null": true
+  }
+ },
+ "bo_phan": {
+  "id_bp": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "ma_bp": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "ten_bp": {
+   "kieu": "varchar(100)",
+   "null": false
+  },
+  "mo_ta": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "mau_sac": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "icon": {
+   "kieu": "varchar(40)",
+   "null": false
+  },
+  "thu_tu": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "trang_thai": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "tao_luc": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "cancellation_policies": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "name": {
+   "kieu": "varchar(120)",
+   "null": false
+  },
+  "hours_before": {
+   "kieu": "decimal(6,2)",
+   "null": false
+  },
+  "refund_percent": {
+   "kieu": "decimal(5,2)",
+   "null": false
+  },
+  "applies_to": {
+   "kieu": "enum('all','vip','large_group','peak_hour')",
+   "null": true
+  },
+  "is_active": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "cart": {
+  "cart_id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "id_mon": {
+   "kieu": "bigint(20)",
+   "null": false
+  },
+  "sesid": {
+   "kieu": "varchar(255)",
+   "null": false
+  },
+  "name_mon": {
+   "kieu": "varchar(300)",
+   "null": false
+  },
+  "gia_mon": {
+   "kieu": "double",
+   "null": false
+  },
+  "soluong": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "images": {
+   "kieu": "varchar(200)",
+   "null": false
+  }
+ },
+ "cham_cong": {
+  "id_cc": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "id_nv": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "ngay": {
+   "kieu": "date",
+   "null": false
+  },
+  "gio_vao": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "gio_ra": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "tong_gio": {
+   "kieu": "decimal(5,2)",
+   "null": true
+  },
+  "ghi_chu": {
+   "kieu": "text",
+   "null": true
+  },
+  "phuong_thuc_vao": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "phuong_thuc_ra": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "do_tin_cay_vao": {
+   "kieu": "float",
+   "null": true
+  },
+  "do_tin_cay_ra": {
+   "kieu": "float",
+   "null": true
+  },
+  "anh_vao": {
+   "kieu": "varchar(300)",
+   "null": true
+  },
+  "anh_ra": {
+   "kieu": "varchar(300)",
+   "null": true
+  }
+ },
+ "cham_cong_gps": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "id_nv": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "loai": {
+   "kieu": "varchar(10)",
+   "null": false
+  },
+  "vi_do": {
+   "kieu": "double",
+   "null": true
+  },
+  "kinh_do": {
+   "kieu": "double",
+   "null": true
+  },
+  "khoang_cach_m": {
+   "kieu": "float",
+   "null": true
+  },
+  "hop_le": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "phuong_thuc": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "anh_selfie": {
+   "kieu": "varchar(300)",
+   "null": true
+  },
+  "thoi_diem": {
+   "kieu": "timestamp",
+   "null": false
+  },
+  "id_nhat_ky": {
+   "kieu": "int(11)",
+   "null": true
+  }
+ },
+ "chi_tiet_don_mua": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "id_dmh": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "id_nl": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "so_luong": {
+   "kieu": "decimal(12,3)",
+   "null": false
+  },
+  "don_gia": {
+   "kieu": "decimal(12,2)",
+   "null": false
+  },
+  "so_luong_da_nhan": {
+   "kieu": "decimal(12,3)",
+   "null": false
+  }
+ },
+ "chi_tiet_phieu_nhap": {
+  "id_ct": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "id_pn": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "id_nl": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "so_luong": {
+   "kieu": "float",
+   "null": false
+  },
+  "gia_nhap": {
+   "kieu": "decimal(12,2)",
+   "null": false
+  },
+  "so_lo": {
+   "kieu": "varchar(50)",
+   "null": true
+  },
+  "han_su_dung": {
+   "kieu": "date",
+   "null": true
+  },
+  "so_luong_con_lai": {
+   "kieu": "float",
+   "null": false
+  },
+  "so_luong_giao": {
+   "kieu": "decimal(12,3)",
+   "null": true
+  },
+  "ket_qua_qc": {
+   "kieu": "varchar(15)",
+   "null": true
+  },
+  "ly_do_qc": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "gia_nhap_ban_dau": {
+   "kieu": "decimal(14,2)",
+   "null": true
+  }
+ },
+ "chuc_danh": {
+  "id_cd": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "ma_cd": {
+   "kieu": "varchar(30)",
+   "null": false
+  },
+  "ten_cd": {
+   "kieu": "varchar(100)",
+   "null": false
+  },
+  "ten_rut_gon": {
+   "kieu": "varchar(30)",
+   "null": true
+  },
+  "id_bp": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "cap_bac": {
+   "kieu": "tinyint(2)",
+   "null": false
+  },
+  "id_cd_cha": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "la_quan_ly": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "vai_tro_tuong_duong": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "chucvu_legacy": {
+   "kieu": "varchar(30)",
+   "null": true
+  },
+  "mo_ta": {
+   "kieu": "text",
+   "null": true
+  },
+  "trach_nhiem": {
+   "kieu": "text",
+   "null": true
+  },
+  "dinh_bien": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "thu_tu": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "trang_thai": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "tao_luc": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "chuc_danh_quyen": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "id_cd": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "id_q": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "duoc_cap": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "tao_luc": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "cong_thuc": {
+  "id_ct": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "id_mon": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "id_nl": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "so_luong_tieu_hao": {
+   "kieu": "float",
+   "null": true
+  }
+ },
+ "danh_gia_mo_hinh": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "bai_toan": {
+   "kieu": "varchar(100)",
+   "null": false
+  },
+  "mo_hinh": {
+   "kieu": "varchar(50)",
+   "null": false
+  },
+  "mae": {
+   "kieu": "float",
+   "null": true
+  },
+  "rmse": {
+   "kieu": "float",
+   "null": true
+  },
+  "mape": {
+   "kieu": "float",
+   "null": true
+  },
+  "r2": {
+   "kieu": "float",
+   "null": true
+  },
+  "so_mau_train": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "so_mau_test": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "tao_luc": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "dat_tiec": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "ma_tiec": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "customer_id": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "ho_ten": {
+   "kieu": "varchar(150)",
+   "null": false
+  },
+  "so_dien_thoai": {
+   "kieu": "varchar(30)",
+   "null": false
+  },
+  "email": {
+   "kieu": "varchar(190)",
+   "null": true
+  },
+  "loai_tiec": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "ten_nhan_vat": {
+   "kieu": "varchar(150)",
+   "null": true
+  },
+  "ngay_to_chuc": {
+   "kieu": "date",
+   "null": false
+  },
+  "buoi": {
+   "kieu": "enum('trua','toi')",
+   "null": false
+  },
+  "gio_bat_dau": {
+   "kieu": "time",
+   "null": false
+  },
+  "so_khach": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "so_ban": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "khu_vuc_id": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "thuc_don_id": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "dich_vu": {
+   "kieu": "longtext",
+   "null": true
+  },
+  "tien_thuc_don": {
+   "kieu": "decimal(14,2)",
+   "null": false
+  },
+  "tien_dich_vu": {
+   "kieu": "decimal(14,2)",
+   "null": false
+  },
+  "tong_du_toan": {
+   "kieu": "decimal(14,2)",
+   "null": false
+  },
+  "ghi_chu": {
+   "kieu": "text",
+   "null": true
+  },
+  "trang_thai": {
+   "kieu": "enum('moi','da_lien_he','cho_bao_gia','cho_coc','da_xac_nhan','da_coc','cho_thanh_toan','hoan_thanh','huy','het_han')",
+   "null": false
+  },
+  "ghi_chu_noi_bo": {
+   "kieu": "text",
+   "null": true
+  },
+  "nhan_vien_xu_ly": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  },
+  "updated_at": {
+   "kieu": "timestamp",
+   "null": false
+  },
+  "tien_coc": {
+   "kieu": "decimal(14,2)",
+   "null": false
+  },
+  "da_thu": {
+   "kieu": "decimal(14,2)",
+   "null": false
+  },
+  "tong_thuc_te": {
+   "kieu": "decimal(14,2)",
+   "null": true
+  },
+  "ly_do_huy": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "da_coc": {
+   "kieu": "decimal(12,2)",
+   "null": false
+  },
+  "nguoi_huy": {
+   "kieu": "enum('khach','nha_hang')",
+   "null": true
+  },
+  "so_tien_hoan": {
+   "kieu": "decimal(12,2)",
+   "null": true
+  },
+  "thuc_don_tuy_chinh": {
+   "kieu": "longtext",
+   "null": true
+  },
+  "tien_dieu_chinh": {
+   "kieu": "decimal(14,2)",
+   "null": false
+  },
+  "han_giu_cho": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "dong_y_chinh_sach_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "bao_gia_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "tien_hoan_du_kien": {
+   "kieu": "decimal(14,2)",
+   "null": true
+  },
+  "so_khach_thuc_te": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "bat_dau_thuc_te": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "ket_thuc_thuc_te": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "hoa_don_chot": {
+   "kieu": "longtext",
+   "null": true
+  }
+ },
+ "dat_tiec_lich_su": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "dat_tiec_id": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "tu_trang_thai": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "den_trang_thai": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "ghi_chu": {
+   "kieu": "varchar(500)",
+   "null": true
+  },
+  "nguoi_doi": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "dat_tiec_thanh_toan": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "dat_tiec_id": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "so_tien": {
+   "kieu": "decimal(12,2)",
+   "null": false
+  },
+  "phuong_thuc": {
+   "kieu": "enum('tien_mat','chuyen_khoan','quet_qr','the')",
+   "null": false
+  },
+  "ma_giao_dich": {
+   "kieu": "varchar(100)",
+   "null": true
+  },
+  "ghi_chu": {
+   "kieu": "varchar(300)",
+   "null": true
+  },
+  "nguoi_ghi_nhan": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "discount_codes": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "code": {
+   "kieu": "varchar(50)",
+   "null": false
+  },
+  "description": {
+   "kieu": "text",
+   "null": true
+  },
+  "discount_type": {
+   "kieu": "enum('percentage','fixed_amount')",
+   "null": true
+  },
+  "discount_value": {
+   "kieu": "decimal(10,2)",
+   "null": false
+  },
+  "max_usage": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "current_usage": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "valid_from": {
+   "kieu": "datetime",
+   "null": false
+  },
+  "valid_until": {
+   "kieu": "datetime",
+   "null": false
+  },
+  "min_order_value": {
+   "kieu": "decimal(10,2)",
+   "null": true
+  },
+  "max_discount_amount": {
+   "kieu": "decimal(10,2)",
+   "null": true
+  },
+  "is_active": {
+   "kieu": "tinyint(1)",
+   "null": true
+  },
+  "created_by": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  },
+  "updated_at": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "ten": {
+   "kieu": "varchar(150)",
+   "null": true
+  },
+  "pham_vi": {
+   "kieu": "enum('tat_ca','loai_mon','mon')",
+   "null": false
+  },
+  "pham_vi_ids": {
+   "kieu": "varchar(500)",
+   "null": true
+  },
+  "ap_dung_thu": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "gio_bat_dau": {
+   "kieu": "time",
+   "null": true
+  },
+  "gio_ket_thuc": {
+   "kieu": "time",
+   "null": true
+  },
+  "gioi_han_moi_khach": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "hang_toi_thieu": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "kenh": {
+   "kieu": "enum('tat_ca','quay','khach_qr')",
+   "null": false
+  },
+  "do_uu_tien": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "hien_thi_khach": {
+   "kieu": "tinyint(1)",
+   "null": false
+  }
+ },
+ "don_giao_hang": {
+  "id_giao": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "sesis": {
+   "kieu": "varchar(191)",
+   "null": false
+  },
+  "ma_giao": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "id_dv": {
+   "kieu": "int(11)",
+   "null": true,
+   "fk": "don_vi_van_chuyen"
+  },
+  "id_shipper": {
+   "kieu": "int(11)",
+   "null": true,
+   "fk": "shipper"
+  },
+  "ten_nguoi_nhan": {
+   "kieu": "varchar(120)",
+   "null": false
+  },
+  "sdt_nguoi_nhan": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "dia_chi_giao": {
+   "kieu": "varchar(300)",
+   "null": false
+  },
+  "vi_do": {
+   "kieu": "double",
+   "null": true
+  },
+  "kinh_do": {
+   "kieu": "double",
+   "null": true
+  },
+  "khoang_cach_km": {
+   "kieu": "decimal(6,2)",
+   "null": true
+  },
+  "phi_giao": {
+   "kieu": "decimal(10,2)",
+   "null": false
+  },
+  "tien_thu_ho": {
+   "kieu": "decimal(12,2)",
+   "null": false
+  },
+  "da_thu_ho": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "trang_thai": {
+   "kieu": "enum('cho_thanh_toan','cho_phan','da_phan','dang_lay','dang_giao','da_giao','that_bai','huy')",
+   "null": false
+  },
+  "ghi_chu": {
+   "kieu": "varchar(300)",
+   "null": true
+  },
+  "ly_do": {
+   "kieu": "varchar(300)",
+   "null": true
+  },
+  "id_nv_phan": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "du_kien_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "tao_luc": {
+   "kieu": "timestamp",
+   "null": false
+  },
+  "phan_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "lay_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "giao_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "hoan_tat_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "ma_khu_vuc": {
+   "kieu": "varchar(10)",
+   "null": true
+  },
+  "phan_tu_dong": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "xac_nhan_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "ben_loi": {
+   "kieu": "enum('khach','nha_hang')",
+   "null": true
+  },
+  "ma_ly_do": {
+   "kieu": "varchar(40)",
+   "null": true
+  },
+  "da_thanh_toan": {
+   "kieu": "decimal(12,2)",
+   "null": false
+  },
+  "diem_hoan": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "han_thanh_toan": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "nop_tien_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "nop_cho_nv": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "id_payment_nop": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "kiem_hang_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "den_noi_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "so_lan_goi": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "goi_cuoi_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "ma_nhan_hang": {
+   "kieu": "char(4)",
+   "null": true
+  },
+  "xac_nhan_giao": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "ma_ly_do_that_bai": {
+   "kieu": "varchar(40)",
+   "null": true
+  },
+  "hoan_hang": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "hoan_hang_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "nhan_lai_boi": {
+   "kieu": "varchar(120)",
+   "null": true
+  },
+  "su_co": {
+   "kieu": "varchar(300)",
+   "null": true
+  },
+  "su_co_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "cho_phan_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "canh_bao_shipper_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "thieu_mon": {
+   "kieu": "varchar(500)",
+   "null": true
+  },
+  "thieu_mon_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "kiem_hang_mon": {
+   "kieu": "varchar(1000)",
+   "null": true
+  }
+ },
+ "don_mua_hang": {
+  "id_dmh": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "ma_don": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "id_ncc": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "trang_thai": {
+   "kieu": "enum('nhap','cho_duyet','da_duyet','da_dat','nhan_mot_phan','da_nhan','huy')",
+   "null": false
+  },
+  "ngay_giao_du_kien": {
+   "kieu": "date",
+   "null": true
+  },
+  "tong_tien": {
+   "kieu": "decimal(14,2)",
+   "null": false
+  },
+  "ghi_chu": {
+   "kieu": "varchar(500)",
+   "null": true
+  },
+  "id_nv_tao": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "id_nv_duyet": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "duyet_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "ly_do_huy": {
+   "kieu": "varchar(300)",
+   "null": true
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  },
+  "updated_at": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "don_vi_tinh": {
+  "id_dvt": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "ten_dvt": {
+   "kieu": "varchar(50)",
+   "null": false
+  },
+  "loai": {
+   "kieu": "enum('dem_duoc','do_luong')",
+   "null": false
+  },
+  "so_le": {
+   "kieu": "tinyint(4)",
+   "null": false
+  }
+ },
+ "don_vi_van_chuyen": {
+  "id_dv": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "ma_dv": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "ten_dv": {
+   "kieu": "varchar(120)",
+   "null": false
+  },
+  "loai": {
+   "kieu": "enum('noi_bo','doi_tac')",
+   "null": false
+  },
+  "sdt": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "email": {
+   "kieu": "varchar(150)",
+   "null": true
+  },
+  "dia_chi": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "phi_co_ban": {
+   "kieu": "decimal(10,2)",
+   "null": false
+  },
+  "so_km_dau": {
+   "kieu": "decimal(4,1)",
+   "null": false
+  },
+  "phi_moi_km": {
+   "kieu": "decimal(10,2)",
+   "null": false
+  },
+  "ban_kinh_km": {
+   "kieu": "decimal(4,1)",
+   "null": false
+  },
+  "thoi_gian_cam_ket_phut": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "mau_sac": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "ghi_chu": {
+   "kieu": "text",
+   "null": true
+  },
+  "thu_tu": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "trang_thai": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "tao_luc": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "du_bao_luot_khach": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "ngay_du_bao": {
+   "kieu": "date",
+   "null": false
+  },
+  "so_khach_du_bao": {
+   "kieu": "float",
+   "null": false
+  },
+  "can_duoi": {
+   "kieu": "float",
+   "null": true
+  },
+  "can_tren": {
+   "kieu": "float",
+   "null": true
+  },
+  "mo_hinh": {
+   "kieu": "varchar(50)",
+   "null": false
+  },
+  "tao_luc": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "du_bao_nguyen_lieu": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "ngay_du_bao": {
+   "kieu": "date",
+   "null": false
+  },
+  "id_nl": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "so_luong_can": {
+   "kieu": "float",
+   "null": false
+  },
+  "ton_hien_tai": {
+   "kieu": "float",
+   "null": false
+  },
+  "can_nhap_them": {
+   "kieu": "float",
+   "null": false
+  },
+  "mo_hinh": {
+   "kieu": "varchar(50)",
+   "null": false
+  },
+  "tao_luc": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "giao_dich_ngan_hang": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "ma_tham_chieu": {
+   "kieu": "varchar(100)",
+   "null": false
+  },
+  "cong_thanh_toan": {
+   "kieu": "varchar(50)",
+   "null": true
+  },
+  "so_tai_khoan": {
+   "kieu": "varchar(50)",
+   "null": true
+  },
+  "so_tien": {
+   "kieu": "decimal(12,2)",
+   "null": false
+  },
+  "loai": {
+   "kieu": "enum('in','out')",
+   "null": false
+  },
+  "noi_dung": {
+   "kieu": "text",
+   "null": true
+  },
+  "thoi_diem": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "payment_id": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "trang_thai": {
+   "kieu": "enum('cho_doi_soat','da_khop','khong_khop','bo_qua')",
+   "null": false
+  },
+  "ghi_chu": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "du_lieu_tho": {
+   "kieu": "longtext",
+   "null": true
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "hopdong": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "sesis": {
+   "kieu": "varchar(255)",
+   "null": false
+  },
+  "id_mon": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "name_mon": {
+   "kieu": "varchar(255)",
+   "null": false
+  },
+  "id_user": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "dates": {
+   "kieu": "text",
+   "null": false
+  },
+  "tg": {
+   "kieu": "text",
+   "null": false
+  },
+  "soluong": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "noidung": {
+   "kieu": "varchar(255)",
+   "null": false
+  },
+  "so_user": {
+   "kieu": "text",
+   "null": false
+  },
+  "gia": {
+   "kieu": "double",
+   "null": false
+  },
+  "thanhtien": {
+   "kieu": "double",
+   "null": false
+  },
+  "images": {
+   "kieu": "varchar(255)",
+   "null": false
+  },
+  "tinhtrang": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "trangthai_bep": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "ngay_dat": {
+   "kieu": "date",
+   "null": true
+  },
+  "gio_dat": {
+   "kieu": "time",
+   "null": true
+  },
+  "loai_don": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "la_du_lieu_mo_phong": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "id_nv_phuc_vu": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "bep_bat_dau": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "bep_ket_thuc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "id_ban": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "ghi_chu_mon": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "nv_len_mon": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "len_mon_luc": {
+   "kieu": "datetime",
+   "null": true
+  }
+ },
+ "khach_hang": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "ten": {
+   "kieu": "varchar(255)",
+   "null": false
+  },
+  "sodienthoai": {
+   "kieu": "varchar(15)",
+   "null": false
+  },
+  "email": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "solandat": {
+   "kieu": "int(100)",
+   "null": true
+  },
+  "ghichu": {
+   "kieu": "text",
+   "null": true
+  },
+  "passwords": {
+   "kieu": "varchar(255)",
+   "null": false
+  },
+  "diachi": {
+   "kieu": "varchar(255)",
+   "null": true
+  }
+ },
+ "khu_vuc_giao": {
+  "id_kv": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "ma": {
+   "kieu": "varchar(10)",
+   "null": false
+  },
+  "ten": {
+   "kieu": "varchar(80)",
+   "null": false
+  },
+  "da_giac": {
+   "kieu": "longtext",
+   "null": false
+  },
+  "bat": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "mau": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "thu_tu": {
+   "kieu": "int(11)",
+   "null": false
+  }
+ },
+ "khuon_mat_nv": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "id_nv": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "vector_dac_trung": {
+   "kieu": "mediumtext",
+   "null": false
+  },
+  "so_chieu": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "duong_dan_anh": {
+   "kieu": "varchar(300)",
+   "null": true
+  },
+  "do_net": {
+   "kieu": "float",
+   "null": true
+  },
+  "diem_phat_hien": {
+   "kieu": "float",
+   "null": true
+  },
+  "goc_nghieng": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "nguoi_dang_ky": {
+   "kieu": "varchar(100)",
+   "null": true
+  },
+  "dang_dung": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "tao_luc": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "lich_lam_viec": {
+  "id_lich": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "id_nv": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "ngay": {
+   "kieu": "date",
+   "null": false
+  },
+  "ca": {
+   "kieu": "varchar(50)",
+   "null": false
+  },
+  "gio_bat_dau": {
+   "kieu": "time",
+   "null": true
+  },
+  "gio_ket_thuc": {
+   "kieu": "time",
+   "null": true
+  },
+  "trangthai": {
+   "kieu": "int(1)",
+   "null": false
+  },
+  "ghi_chu": {
+   "kieu": "text",
+   "null": true
+  },
+  "nguon": {
+   "kieu": "enum('dang_ky','tu_dong','thu_cong')",
+   "null": false
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "loai_mon": {
+  "id_loai": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "name_loai": {
+   "kieu": "varchar(255)",
+   "null": false
+  },
+  "ghichu": {
+   "kieu": "text",
+   "null": false
+  }
+ },
+ "luat_ket_hop": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "mon_ve_trai": {
+   "kieu": "text",
+   "null": false
+  },
+  "mon_ve_phai": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "do_ho_tro": {
+   "kieu": "float",
+   "null": false
+  },
+  "do_tin_cay": {
+   "kieu": "float",
+   "null": false
+  },
+  "do_nang": {
+   "kieu": "float",
+   "null": false
+  },
+  "so_giao_dich": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "tao_luc": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "luong": {
+  "id_luong": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "id_nv": {
+   "kieu": "int(11)",
+   "null": true,
+   "fk": "nhan_vien"
+  },
+  "thang": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "nam": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "luong_cung": {
+   "kieu": "decimal(15,2)",
+   "null": true
+  },
+  "so_ngay_cong": {
+   "kieu": "decimal(5,2)",
+   "null": true
+  },
+  "thuong": {
+   "kieu": "decimal(15,2)",
+   "null": true
+  },
+  "phat": {
+   "kieu": "decimal(12,2)",
+   "null": true
+  },
+  "phu_cap": {
+   "kieu": "decimal(15,2)",
+   "null": true
+  },
+  "tong_luong": {
+   "kieu": "decimal(15,2)",
+   "null": true
+  },
+  "trang_thai": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  },
+  "ngay_tao": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "ngay_duyet": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "id_nv_gui": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "gui_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "id_nv_duyet": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "ly_do_tra_ve": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "ngay_chi": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "id_nv_chi": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "phuong_thuc_chi": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "id_phieu_chi": {
+   "kieu": "int(11)",
+   "null": true
+  }
+ },
+ "monan": {
+  "id_mon": {
+   "kieu": "bigint(20)",
+   "null": false,
+   "pk": true
+  },
+  "name_mon": {
+   "kieu": "varchar(300)",
+   "null": false
+  },
+  "id_loai": {
+   "kieu": "int(11)",
+   "null": false,
+   "fk": "loai_mon"
+  },
+  "gia_mon": {
+   "kieu": "double",
+   "null": false
+  },
+  "ghichu_mon": {
+   "kieu": "text",
+   "null": true
+  },
+  "images": {
+   "kieu": "varchar(300)",
+   "null": true
+  },
+  "tinhtrang": {
+   "kieu": "int(1)",
+   "null": false
+  }
+ },
+ "nghi_phep": {
+  "id_np": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "id_nv": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "ngay_nghi": {
+   "kieu": "date",
+   "null": false
+  },
+  "ly_do": {
+   "kieu": "text",
+   "null": true
+  },
+  "trang_thai": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  },
+  "ngay_bat_dau": {
+   "kieu": "date",
+   "null": true
+  },
+  "ngay_ket_thuc": {
+   "kieu": "date",
+   "null": true
+  },
+  "nguoi_duyet": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "duyet_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "ly_do_tu_choi": {
+   "kieu": "varchar(255)",
+   "null": true
+  }
+ },
+ "nguyen_lieu": {
+  "id_nl": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "ten_nl": {
+   "kieu": "varchar(255)",
+   "null": false
+  },
+  "id_dvt": {
+   "kieu": "int(11)",
+   "null": true,
+   "fk": "don_vi_tinh"
+  },
+  "so_luong": {
+   "kieu": "float",
+   "null": true
+  },
+  "dinh_muc_min": {
+   "kieu": "float",
+   "null": true
+  },
+  "ten_chuan": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "gia_von": {
+   "kieu": "decimal(12,2)",
+   "null": false
+  },
+  "han_su_dung_ngay": {
+   "kieu": "int(11)",
+   "null": false
+  }
+ },
+ "nha_cung_cap": {
+  "id_ncc": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "ten_ncc": {
+   "kieu": "varchar(255)",
+   "null": false
+  },
+  "sodienthoai": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "email": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "diachi": {
+   "kieu": "text",
+   "null": true
+  },
+  "danh_gia": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "trangthai": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "ngay_tao": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "nhan_vien": {
+  "id_nv": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "ma_nv": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "ten": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "sodienthoai": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "email": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "diachi": {
+   "kieu": "text",
+   "null": true
+  },
+  "luong_co_ban": {
+   "kieu": "decimal(12,2)",
+   "null": true
+  },
+  "chucvu": {
+   "kieu": "enum('phuc vu','bep','ke toan','quay','thu ngan','nhan vien chung','quan ly')",
+   "null": true
+  },
+  "id_cd": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "id_bp": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "id_quan_ly": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "ngay_bo_nhiem": {
+   "kieu": "date",
+   "null": true
+  },
+  "username": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "passwords": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "ngayvaolam": {
+   "kieu": "date",
+   "null": true
+  },
+  "trangthai": {
+   "kieu": "int(1)",
+   "null": false
+  },
+  "trang_thai_lam_viec": {
+   "kieu": "enum('dang_lam','nghi_phep','tam_nghi','da_nghi_viec')",
+   "null": false
+  }
+ },
+ "nhat_ky_giao_hang": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "id_giao": {
+   "kieu": "int(11)",
+   "null": false,
+   "fk": "don_giao_hang"
+  },
+  "tu_trang_thai": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "den_trang_thai": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "id_nv": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "ten_nguoi": {
+   "kieu": "varchar(120)",
+   "null": true
+  },
+  "ghi_chu": {
+   "kieu": "varchar(300)",
+   "null": true
+  },
+  "vi_do": {
+   "kieu": "double",
+   "null": true
+  },
+  "kinh_do": {
+   "kieu": "double",
+   "null": true
+  },
+  "luc": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "nhat_ky_nhan_dien": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "che_do": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "id_nv_du_doan": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "id_nv_ky_vong": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "ket_qua": {
+   "kieu": "varchar(30)",
+   "null": false
+  },
+  "do_tuong_dong": {
+   "kieu": "float",
+   "null": true
+  },
+  "do_tuong_dong_nhi": {
+   "kieu": "float",
+   "null": true
+  },
+  "nguong_ap_dung": {
+   "kieu": "float",
+   "null": true
+  },
+  "diem_song": {
+   "kieu": "float",
+   "null": true
+  },
+  "dat_kiem_tra_song": {
+   "kieu": "tinyint(1)",
+   "null": true
+  },
+  "so_mat_phat_hien": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "thoi_gian_xu_ly_ms": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "hanh_dong": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "khoang_cach_m": {
+   "kieu": "float",
+   "null": true
+  },
+  "dia_chi_ip": {
+   "kieu": "varchar(45)",
+   "null": true
+  },
+  "duong_dan_anh": {
+   "kieu": "varchar(300)",
+   "null": true
+  },
+  "ghi_chu": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "thoi_diem": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "payment_methods": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "name": {
+   "kieu": "varchar(100)",
+   "null": false
+  },
+  "code": {
+   "kieu": "varchar(50)",
+   "null": false
+  },
+  "type": {
+   "kieu": "enum('cash','card','online','wallet')",
+   "null": true
+  },
+  "is_active": {
+   "kieu": "tinyint(1)",
+   "null": true
+  },
+  "settings": {
+   "kieu": "longtext",
+   "null": true
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  },
+  "updated_at": {
+   "kieu": "datetime",
+   "null": true
+  }
+ },
+ "payments": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "sesis": {
+   "kieu": "varchar(255)",
+   "null": false
+  },
+  "amount": {
+   "kieu": "decimal(12,2)",
+   "null": false
+  },
+  "payment_method_id": {
+   "kieu": "int(11)",
+   "null": true,
+   "fk": "payment_methods"
+  },
+  "status": {
+   "kieu": "enum('pending','success','failed','refunded')",
+   "null": true
+  },
+  "transaction_id": {
+   "kieu": "varchar(100)",
+   "null": true
+  },
+  "discount_code_used": {
+   "kieu": "varchar(50)",
+   "null": true
+  },
+  "discount_amount": {
+   "kieu": "decimal(10,2)",
+   "null": true
+  },
+  "loyalty_points_used": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "notes": {
+   "kieu": "text",
+   "null": true
+  },
+  "processed_by": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  },
+  "updated_at": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "ma_doi_soat": {
+   "kieu": "varchar(32)",
+   "null": true
+  },
+  "loai": {
+   "kieu": "enum('thanh_toan','dat_coc')",
+   "null": false
+  },
+  "nguon": {
+   "kieu": "enum('quay','khach_qr','web','webhook','shipper')",
+   "null": false
+  },
+  "tien_khach_dua": {
+   "kieu": "decimal(12,2)",
+   "null": true
+  },
+  "tien_thoi_lai": {
+   "kieu": "decimal(12,2)",
+   "null": true
+  },
+  "tien_tip": {
+   "kieu": "decimal(12,2)",
+   "null": false
+  },
+  "het_han_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "thanh_cong_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "ghi_chu_phan_chia": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "payload_qr": {
+   "kieu": "text",
+   "null": true
+  }
+ },
+ "phan_cong_giao": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "id_giao": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "id_shipper": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "kieu": {
+   "kieu": "enum('tu_dong','thu_cong')",
+   "null": false
+  },
+  "ket_qua": {
+   "kieu": "enum('cho_xac_nhan','da_nhan','tu_choi','het_han','bi_go')",
+   "null": false
+  },
+  "ly_do_chon": {
+   "kieu": "varchar(300)",
+   "null": true
+  },
+  "ly_do_ket_thuc": {
+   "kieu": "varchar(300)",
+   "null": true
+  },
+  "tao_luc": {
+   "kieu": "datetime",
+   "null": false
+  },
+  "phan_hoi_luc": {
+   "kieu": "datetime",
+   "null": true
+  }
+ },
+ "phieu_nhap": {
+  "id_pn": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "ma_phieu": {
+   "kieu": "varchar(50)",
+   "null": false
+  },
+  "id_ncc": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "id_nv": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "ngay_nhap": {
+   "kieu": "date",
+   "null": false
+  },
+  "tong_tien": {
+   "kieu": "decimal(14,2)",
+   "null": false
+  },
+  "ghi_chu": {
+   "kieu": "text",
+   "null": true
+  },
+  "trangthai": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "id_dmh": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "thoi_diem": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "da_tra": {
+   "kieu": "decimal(14,2)",
+   "null": false
+  },
+  "han_thanh_toan": {
+   "kieu": "date",
+   "null": true
+  },
+  "trang_thai_duyet": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "truoc_quy_trinh": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "so_chung_tu": {
+   "kieu": "varchar(60)",
+   "null": true
+  },
+  "ly_do_khong_chung_tu": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "anh_chung_tu": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "mua_le": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "tong_giao": {
+   "kieu": "decimal(14,2)",
+   "null": true
+  },
+  "id_nv_qc": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "qc_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "id_nv_doi_chieu": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "doi_chieu_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "ghi_chu_doi_chieu": {
+   "kieu": "varchar(500)",
+   "null": true
+  },
+  "id_nv_duyet": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "duyet_luc": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "ghi_chu_duyet": {
+   "kieu": "varchar(500)",
+   "null": true
+  }
+ },
+ "phieu_xuat": {
+  "id_px": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "ma_phieu": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "ly_do": {
+   "kieu": "varchar(30)",
+   "null": false
+  },
+  "id_nv": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "thoi_diem": {
+   "kieu": "datetime",
+   "null": false
+  },
+  "tong_gia_tri": {
+   "kieu": "decimal(14,2)",
+   "null": false
+  },
+  "ghi_chu": {
+   "kieu": "varchar(500)",
+   "null": true
+  }
+ },
+ "qr_tables": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "table_id": {
+   "kieu": "varchar(50)",
+   "null": false
+  },
+  "table_name": {
+   "kieu": "varchar(100)",
+   "null": false
+  },
+  "note": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "url": {
+   "kieu": "text",
+   "null": true
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  },
+  "active_sesis": {
+   "kieu": "varchar(255)",
+   "null": true
+  }
+ },
+ "quyen": {
+  "id_q": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "ma_q": {
+   "kieu": "varchar(60)",
+   "null": false
+  },
+  "ten_q": {
+   "kieu": "varchar(150)",
+   "null": false
+  },
+  "nhom_q": {
+   "kieu": "varchar(40)",
+   "null": false
+  },
+  "mo_ta": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "la_nhay_cam": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "thu_tu": {
+   "kieu": "int(11)",
+   "null": false
+  }
+ },
+ "reservation_customers": {
+  "phone": {
+   "kieu": "varchar(30)",
+   "null": false,
+   "pk": true
+  },
+  "customer_id": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "full_name": {
+   "kieu": "varchar(150)",
+   "null": false
+  },
+  "email": {
+   "kieu": "varchar(190)",
+   "null": true
+  },
+  "customer_type": {
+   "kieu": "enum('regular','member','vip','corporate','new')",
+   "null": false
+  },
+  "total_reservations": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "completed_count": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "no_show_count": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "cancelled_count": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "preferences": {
+   "kieu": "longtext",
+   "null": true
+  },
+  "internal_note": {
+   "kieu": "varchar(500)",
+   "null": true
+  },
+  "is_blocked": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "last_visit_date": {
+   "kieu": "date",
+   "null": true
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  },
+  "updated_at": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "reservation_deposit_rules": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "name": {
+   "kieu": "varchar(120)",
+   "null": false
+  },
+  "applies_to": {
+   "kieu": "enum('all','vip','corporate','member','large_group','peak_hour')",
+   "null": false
+  },
+  "min_guests": {
+   "kieu": "smallint(5) unsigned",
+   "null": false
+  },
+  "from_time": {
+   "kieu": "time",
+   "null": true
+  },
+  "to_time": {
+   "kieu": "time",
+   "null": true
+  },
+  "amount_type": {
+   "kieu": "enum('none','fixed','per_guest')",
+   "null": false
+  },
+  "amount": {
+   "kieu": "decimal(12,2)",
+   "null": false
+  },
+  "priority": {
+   "kieu": "smallint(6)",
+   "null": false
+  },
+  "is_active": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "reservation_deposits": {
+  "id": {
+   "kieu": "bigint(20) unsigned",
+   "null": false,
+   "pk": true
+  },
+  "reservation_id": {
+   "kieu": "bigint(20) unsigned",
+   "null": false,
+   "fk": "reservations"
+  },
+  "amount": {
+   "kieu": "decimal(12,2)",
+   "null": false
+  },
+  "status": {
+   "kieu": "enum('unpaid','pending_payment','paid','refunded')",
+   "null": false
+  },
+  "paid_at": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "refunded_at": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "transaction_id": {
+   "kieu": "varchar(120)",
+   "null": true
+  }
+ },
+ "reservation_history": {
+  "id": {
+   "kieu": "bigint(20) unsigned",
+   "null": false,
+   "pk": true
+  },
+  "reservation_id": {
+   "kieu": "bigint(20) unsigned",
+   "null": false,
+   "fk": "reservations"
+  },
+  "from_status": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "to_status": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "note": {
+   "kieu": "varchar(500)",
+   "null": true
+  },
+  "changed_by": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "reservation_preorders": {
+  "id": {
+   "kieu": "bigint(20) unsigned",
+   "null": false,
+   "pk": true
+  },
+  "reservation_id": {
+   "kieu": "bigint(20) unsigned",
+   "null": false
+  },
+  "dish_id": {
+   "kieu": "bigint(20)",
+   "null": false
+  },
+  "dish_name": {
+   "kieu": "varchar(300)",
+   "null": false
+  },
+  "price": {
+   "kieu": "double",
+   "null": false
+  },
+  "quantity": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "note": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "reservation_slot_locks": {
+  "table_id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "slot_start": {
+   "kieu": "datetime",
+   "null": false,
+   "pk": true
+  },
+  "reservation_id": {
+   "kieu": "bigint(20) unsigned",
+   "null": false,
+   "fk": "reservations"
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "reservation_tables": {
+  "reservation_id": {
+   "kieu": "bigint(20) unsigned",
+   "null": false,
+   "pk": true,
+   "fk": "reservations"
+  },
+  "table_id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "seats": {
+   "kieu": "smallint(5) unsigned",
+   "null": false
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "reservations": {
+  "id": {
+   "kieu": "bigint(20) unsigned",
+   "null": false,
+   "pk": true
+  },
+  "reservation_code": {
+   "kieu": "varchar(24)",
+   "null": false
+  },
+  "branch_id": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "customer_id": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "customer_name": {
+   "kieu": "varchar(150)",
+   "null": false
+  },
+  "phone": {
+   "kieu": "varchar(30)",
+   "null": false
+  },
+  "email": {
+   "kieu": "varchar(190)",
+   "null": true
+  },
+  "reservation_date": {
+   "kieu": "date",
+   "null": false
+  },
+  "start_time": {
+   "kieu": "time",
+   "null": false
+  },
+  "expected_end_time": {
+   "kieu": "time",
+   "null": false
+  },
+  "duration_minutes": {
+   "kieu": "smallint(5) unsigned",
+   "null": false
+  },
+  "guest_count": {
+   "kieu": "smallint(5) unsigned",
+   "null": false
+  },
+  "area_id": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "customer_type": {
+   "kieu": "enum('regular','member','vip','corporate','new')",
+   "null": false
+  },
+  "source": {
+   "kieu": "enum('online','staff','walk_in','phone','partner')",
+   "null": false
+  },
+  "status": {
+   "kieu": "enum('pending','waitlist','confirmed','arrived','seated','completed','cancelled','no_show','rejected')",
+   "null": false
+  },
+  "deposit_status": {
+   "kieu": "enum('not_required','unpaid','pending_payment','paid','refunded')",
+   "null": false
+  },
+  "deposit_amount": {
+   "kieu": "decimal(12,2)",
+   "null": false
+  },
+  "special_requests": {
+   "kieu": "text",
+   "null": true
+  },
+  "notes": {
+   "kieu": "text",
+   "null": true
+  },
+  "assigned_staff_id": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "created_by": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "updated_by": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "created_at": {
+   "kieu": "timestamp",
+   "null": false
+  },
+  "updated_at": {
+   "kieu": "timestamp",
+   "null": false
+  },
+  "confirmed_at": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "arrived_at": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "seated_at": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "completed_at": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "closed_at": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "hold_until": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "turnaround_minutes": {
+   "kieu": "smallint(5) unsigned",
+   "null": false
+  },
+  "occasion": {
+   "kieu": "varchar(40)",
+   "null": true
+  },
+  "tags": {
+   "kieu": "longtext",
+   "null": true
+  },
+  "manual_tables": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "cancel_reason": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "cancelled_by": {
+   "kieu": "enum('customer','staff','system')",
+   "null": true
+  },
+  "refund_percent": {
+   "kieu": "decimal(5,2)",
+   "null": true
+  },
+  "refund_amount": {
+   "kieu": "decimal(12,2)",
+   "null": true
+  },
+  "deposit_due_at": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "no_show_count_at_booking": {
+   "kieu": "smallint(5) unsigned",
+   "null": false
+  },
+  "reminder_sent_at": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "no_show_warned_at": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "dich_vu_kem": {
+   "kieu": "text",
+   "null": true
+  },
+  "dich_vu_kem_tong": {
+   "kieu": "decimal(12,0)",
+   "null": false
+  }
+ },
+ "shipper": {
+  "id_shipper": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "id_dv": {
+   "kieu": "int(11)",
+   "null": false,
+   "fk": "don_vi_van_chuyen"
+  },
+  "id_nv": {
+   "kieu": "int(11)",
+   "null": true,
+   "fk": "nhan_vien"
+  },
+  "ten": {
+   "kieu": "varchar(120)",
+   "null": false
+  },
+  "sdt": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "loai_xe": {
+   "kieu": "enum('xe_may','xe_dap','xe_dien','o_to')",
+   "null": false
+  },
+  "bien_so": {
+   "kieu": "varchar(20)",
+   "null": true
+  },
+  "so_don_toi_da": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "trang_thai": {
+   "kieu": "enum('san_sang','dang_giao','nghi')",
+   "null": false
+  },
+  "tong_don": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "tong_don_thanh_cong": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "ghi_chu": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "tao_luc": {
+   "kieu": "timestamp",
+   "null": false
+  },
+  "ca_bat_dau": {
+   "kieu": "datetime",
+   "null": true
+  },
+  "khu_vuc": {
+   "kieu": "varchar(100)",
+   "null": true
+  }
+ },
+ "thuc_don_tiec": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "ma": {
+   "kieu": "varchar(40)",
+   "null": false
+  },
+  "loai_tiec": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "ten": {
+   "kieu": "varchar(120)",
+   "null": false
+  },
+  "gia_ban": {
+   "kieu": "decimal(12,2)",
+   "null": false
+  },
+  "mo_ta": {
+   "kieu": "varchar(400)",
+   "null": true
+  },
+  "mon": {
+   "kieu": "longtext",
+   "null": false
+  },
+  "bao_gom": {
+   "kieu": "longtext",
+   "null": true
+  },
+  "hinh_anh": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "noi_bat": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "thu_tu": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "trang_thai": {
+   "kieu": "tinyint(1)",
+   "null": false
+  }
+ },
+ "uy_quyen": {
+  "id": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "id_nv_giao": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "id_nv_nhan": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "id_cd_uy_quyen": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "pham_vi": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "tu_luc": {
+   "kieu": "datetime",
+   "null": false
+  },
+  "den_luc": {
+   "kieu": "datetime",
+   "null": false
+  },
+  "ly_do": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "trang_thai": {
+   "kieu": "enum('hieu_luc','da_thu_hoi','het_han')",
+   "null": false
+  },
+  "nguoi_duyet": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "tao_luc": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "vi_tri_shipper": {
+  "id": {
+   "kieu": "bigint(20)",
+   "null": false,
+   "pk": true
+  },
+  "id_shipper": {
+   "kieu": "int(11)",
+   "null": false,
+   "fk": "shipper"
+  },
+  "id_giao": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "vi_do": {
+   "kieu": "double",
+   "null": false
+  },
+  "kinh_do": {
+   "kieu": "double",
+   "null": false
+  },
+  "do_chinh_xac_m": {
+   "kieu": "float",
+   "null": true
+  },
+  "toc_do_kmh": {
+   "kieu": "float",
+   "null": true
+  },
+  "huong": {
+   "kieu": "float",
+   "null": true
+  },
+  "pin": {
+   "kieu": "tinyint(4)",
+   "null": true
+  },
+  "luc": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "vi_tri_shipper_moi_nhat": {
+  "id_shipper": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true,
+   "fk": "shipper"
+  },
+  "id_giao": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "vi_do": {
+   "kieu": "double",
+   "null": false
+  },
+  "kinh_do": {
+   "kieu": "double",
+   "null": false
+  },
+  "do_chinh_xac_m": {
+   "kieu": "float",
+   "null": true
+  },
+  "toc_do_kmh": {
+   "kieu": "float",
+   "null": true
+  },
+  "huong": {
+   "kieu": "float",
+   "null": true
+  },
+  "pin": {
+   "kieu": "tinyint(4)",
+   "null": true
+  },
+  "luc": {
+   "kieu": "timestamp",
+   "null": false
+  }
+ },
+ "vitri": {
+  "id_vitri": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "Name_vitri": {
+   "kieu": "varchar(40)",
+   "null": false
+  },
+  "thu_tu": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "Ghichu": {
+   "kieu": "text",
+   "null": true
+  },
+  "image": {
+   "kieu": "varchar(300)",
+   "null": true
+  },
+  "cho_dat_truoc": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "la_vip": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "ngoai_troi": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "mau_sac": {
+   "kieu": "varchar(20)",
+   "null": false
+  },
+  "mo_ta_dai": {
+   "kieu": "text",
+   "null": true
+  },
+  "thu_vien_anh": {
+   "kieu": "text",
+   "null": true
+  },
+  "tien_ich": {
+   "kieu": "text",
+   "null": true
+  },
+  "la_sanh_tiec": {
+   "kieu": "tinyint(1)",
+   "null": false
+  },
+  "tiec_toi_thieu": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "tiec_toi_da": {
+   "kieu": "int(11)",
+   "null": false
+  }
+ },
+ "xuat_kho": {
+  "id_xk": {
+   "kieu": "int(11)",
+   "null": false,
+   "pk": true
+  },
+  "id_nl": {
+   "kieu": "int(11)",
+   "null": false
+  },
+  "so_luong": {
+   "kieu": "float",
+   "null": false
+  },
+  "ly_do": {
+   "kieu": "varchar(50)",
+   "null": false
+  },
+  "sesis": {
+   "kieu": "varchar(255)",
+   "null": true
+  },
+  "id_mon": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "ngay_xuat": {
+   "kieu": "date",
+   "null": false
+  },
+  "tao_luc": {
+   "kieu": "timestamp",
+   "null": false
+  },
+  "id_px": {
+   "kieu": "int(11)",
+   "null": true
+  },
+  "gia_tri": {
+   "kieu": "decimal(14,2)",
+   "null": true
+  },
+  "ghi_chu": {
+   "kieu": "varchar(255)",
+   "null": true
+  }
+ }
+}

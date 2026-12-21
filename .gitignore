@@ -57,3 +57,8 @@ deploy/goi/
 bin/
 logs/
 .qr-tunnel
+
+# PhoBERT: moi truong ao (~3 GB) va mo hinh ONNX (~540 MB) - tao lai bang huan_luyen_phobert.py
+ml_service/chatbot/phobert/.venv/
+ml_service/chatbot/phobert/ket_qua/*.onnx
+ml_service/chatbot/phobert/ket_qua/tokenizer_*/

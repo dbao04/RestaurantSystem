@@ -424,6 +424,7 @@
           <div class="pr-rong"><%- sw('tu_hoc', 'Tự học từ câu chưa trả lời được', 'Câu khách hỏi mà bot trả lời hỏng được đối chiếu với kho kiến thức; đủ chắc thì bot tự thêm thành cách hỏi khác của chủ đề phù hợp, chưa đủ chắc thì chờ duyệt ở tab Tổng quan.') %></div>
           <%- truot('nguong_tu_hoc', 'Độ chắc để bot tự học', 'Thấp hơn: tự học nhiều hơn nhưng dễ học nhầm. Cao hơn: chắc chắn hơn, nhiều câu chờ duyệt hơn. Khuyên dùng 0.55.', 0.2, 0.95, 0.01) %>
           <div></div>
+          <div class="pr-rong"><%- sw('bat_dat_ban', 'Đặt bàn qua hội thoại', 'Khách nhắn “tối mai đặt bàn 6 người” → bot hỏi thông tin còn thiếu, kiểm tra bàn trống, khách bấm Xác nhận là tạo lượt đặt (qua đúng luật của form đặt bàn). Lượt đặt ghi chú “Đặt qua trợ lý ảo”.') %></div>
           <div class="pr-rong"><%- sw('bat_ml', 'Dùng mô hình ML (Python) cho câu còn lại', 'Cần bật dịch vụ ML. Quản lý hỏi số liệu (doanh thu, bàn trống…) luôn đi qua mô hình này.') %></div>
           <%- truot('nguong_khop', 'Độ chắc chắn để trả lời', 'Cao hơn: bot thận trọng, ít trả lời nhầm. Thấp hơn: trả lời được nhiều câu hơn. Khuyên dùng 0.45–0.6.', 0.2, 0.95, 0.01) %>
           <%- truot('nguong_goi_y', 'Ngưỡng gợi ý “Có phải bạn muốn hỏi…”', 'Câu khớp trong khoảng này sẽ được gợi ý thay vì trả lời thẳng.', 0.1, 0.9, 0.01) %>

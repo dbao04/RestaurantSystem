@@ -41,18 +41,31 @@ text{fill:currentColor;font-family:var(--sans);}
 
 /* --- so do lop va luoc do CSDL --- */
 .tx-lop-ten{font-size:12.5px;font-weight:700;text-anchor:middle;}
-.tx-bang-ten{font-size:12px;font-weight:700;text-anchor:middle;font-family:var(--mono-svg);}
+.tx-bang-ten{font-size:12px;font-weight:700;text-anchor:middle;fill:#14243a;}
 .tx-lop{font-size:10.5px;}
 .tx-lop.pt{font-style:italic;}
-.tx-cot{font-size:10.5px;font-family:var(--mono-svg);}
+.tx-cot{font-size:10.5px;fill:#1b2733;}
+.tx-cot.cot-pk{font-weight:650;}
+.tx-kieu{font-size:10px;fill:#5d6b7c;}
 .tx-khoa{font-size:9.5px;font-weight:700;fill:var(--nhan);}
 .tx-boi{font-size:10px;fill:var(--muc-mo);text-anchor:middle;}
-.lop rect.vien,.bang rect.vien{fill:var(--giay);stroke:currentColor;stroke-width:1.25;}
-.lop rect.ngan-ten,.bang rect.ngan-ten{fill:var(--nhan-nen);stroke:currentColor;stroke-width:1.25;}
-.lop line,.bang line{stroke:currentColor;stroke-width:1.1;}
-.lop.phu rect.ngan-ten,.bang.phu rect.ngan-ten{fill:var(--giay-2);}
+.lop rect.vien{fill:var(--giay);stroke:currentColor;stroke-width:1.25;}
+.lop rect.ngan-ten{fill:var(--nhan-nen);stroke:currentColor;stroke-width:1.25;}
+.lop line{stroke:currentColor;stroke-width:1.1;}
+.lop.phu rect.ngan-ten{fill:var(--giay-2);}
+/* thuc the kieu Visual Paradigm: mau co dinh, khong theo theme trang */
+.bang rect.vien{fill:#f4f8fd;stroke:#4f6f9f;stroke-width:1.1;}
+.bang rect.ngan-ten{fill:#c6dbf2;stroke:#4f6f9f;stroke-width:1.1;}
+.bang line.vach-khoa{stroke:#8ea7c8;stroke-width:1;}
+.bang.phu rect.vien{fill:#f7f7f7;stroke:#8a8f96;stroke-dasharray:4 3;}
+.bang.phu rect.ngan-ten{fill:#e3e5e8;stroke:#8a8f96;stroke-dasharray:4 3;}
+.khoa-pk circle,.khoa-pk path{fill:none;stroke:#b8860b;stroke-width:1.5;}
+.khoa-pk circle{fill:#f2c230;}
+.khoa-fk circle,.khoa-fk path{fill:none;stroke:#3d6fb4;stroke-width:1.5;}
+.khoa-fk circle{fill:#9cc0ec;}
 .qh-lop{stroke:currentColor;stroke-width:1.15;fill:none;}
 .noi-bang line{stroke:currentColor;stroke-width:1.15;fill:none;}
+.noi-bang circle.vong{fill:var(--giay);stroke:currentColor;stroke-width:1.15;}
 .thoi{fill:var(--giay);stroke:currentColor;stroke-width:1.15;}
 .thoi.dac{fill:currentColor;}
 

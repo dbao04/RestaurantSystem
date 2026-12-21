@@ -8,8 +8,9 @@
  *   2. Kho        - tu nha cung cap toi nhat ky tieu hao va du bao nguyen lieu
  *   3. Nhan su    - co cau to chuc, cham cong va du lieu sinh trac hoc
  *
- * Ky phap chan qua (crow's foot): dau don la MOT ban ghi, dau chia ba la NHIEU
- * ban ghi. Cot danh dau PK la khoa chinh, FK la khoa ngoai.
+ * Ve theo kieu Visual Paradigm, ky phap Information Engineering: || dung mot,
+ * o| khong hoac mot, o< khong hoac nhieu. Chia khoa vang la khoa chinh, chia
+ * khoa xanh la khoa ngoai; canh ten cot la kieu du lieu lay tu kieu-cot.json.
  *
  * Ten cot lay dung theo lenh CREATE TABLE trong `config/gs_restaurant.sql` va
  * cac script `config/migrations/*.js`, khong dat lai cho dep.
@@ -28,15 +29,15 @@ function banHang() {
   const monAn = v.hopBang(30, 190, 'monan', [
     'PK id_mon', 'FK id_loai', 'name_mon', 'gia_mon', 'images', 'tinhtrang',
   ]);
-  const cart = v.hopBang(30, 430, 'cart', ['PK id', 'FK id_mon', 'session_id', 'soluong']);
+  const cart = v.hopBang(30, 430, 'cart', ['PK cart_id', 'FK id_mon', 'sesid', 'soluong']);
   const qrTables = v.hopBang(30, 590, 'qr_tables', [
     'PK id', 'table_id', 'table_name', 'active_sesis', 'url',
   ]);
 
   const khachHang = v.hopBang(300, 40, 'khach_hang', [
-    'PK id', 'ten', 'sodienthoai', 'gioitinh', 'solandat', 'passwords',
+    'PK id', 'ten', 'sodienthoai', 'email', 'solandat', 'passwords',
   ]);
-  const viTri = v.hopBang(300, 250, 'vitri', ['PK id_vitri', 'name_vitri']);
+  const viTri = v.hopBang(300, 250, 'vitri', ['PK id_vitri', 'Name_vitri']);
   const ban = v.hopBang(300, 360, 'ban', [
     'PK Id_ban', 'FK id_vitri', 'number_ban', 'trangthai', 'sesis_hien_tai',
   ]);
@@ -55,10 +56,10 @@ function banHang() {
     'PK id', 'name', 'code', 'type', 'is_active',
   ]);
   const gdnh = v.hopBang(900, 440, 'giao_dich_ngan_hang', [
-    'PK id', 'ma_giao_dich', 'so_tien', 'noi_dung', 'thoi_diem', 'da_khop',
+    'PK id', 'FK payment_id', 'ma_tham_chieu', 'so_tien', 'noi_dung', 'thoi_diem', 'trang_thai',
   ]);
   const dcodes = v.hopBang(900, 620, 'discount_codes', [
-    'PK id', 'code', 'loai_giam', 'gia_tri', 'han_dung',
+    'PK id', 'code', 'discount_type', 'discount_value', 'valid_until',
   ]);
 
   [loaiMon, monAn, cart, qrTables, khachHang, viTri, ban, hopDong, payments, pttt, gdnh, dcodes]
@@ -92,13 +93,13 @@ function banHang() {
   s += v.noiBang([
     [ban.canh.phai, ban.y + 60], [545, ban.y + 60], [545, hopDong.y + 260],
     [hopDong.canh.trai, hopDong.y + 260],
-  ], { nhan: 'phục vụ tại', viTriNhan: [478, ban.y + 52] });
+  ], { nhan: 'phục vụ tại', viTriNhan: [(ban.canh.phai + 545) / 2, ban.y + 52] });
 
   // qr_tables --- ban (noi qua ten ban, khong phai khoa ngoai that)
   s += v.noiBang([
     [qrTables.canh.phai, qrTables.y + 56], [ban.canh.giuaX - 34, qrTables.y + 56],
     [ban.canh.giuaX - 34, ban.canh.duoi],
-  ], { dau: 'mot', cuoi: 'mot', nhan: 'table_name = number_ban', viTriNhan: [265, qrTables.y + 48] });
+  ], { dau: 'khong-mot', cuoi: 'khong-mot', nhan: 'table_name = number_ban', viTriNhan: [(qrTables.canh.phai + ban.canh.giuaX - 34) / 2 + 6, qrTables.y + 48] });
 
   // hopdong 1 --- n payments (noi theo sesis)
   s += v.noiBang([[hopDong.canh.phai, hopDong.y + 90], [payments.canh.trai, hopDong.y + 90]],
@@ -108,11 +109,12 @@ function banHang() {
   s += v.noiBang([[pttt.canh.giuaX, pttt.canh.tren], [pttt.canh.giuaX, payments.canh.duoi]],
     { dau: 'mot', cuoi: 'nhieu', nhan: 'hình thức', viTriNhan: [pttt.canh.giuaX + 46, pttt.canh.tren - 12] });
 
-  // giao_dich_ngan_hang --- payments (doi soat qua ma noi dung chuyen khoan)
+  // giao_dich_ngan_hang 0..1 --- 0..1 payments: khop qua payment_id sau khi doi
+  // soat ma noi dung chuyen khoan (ma_doi_soat)
   s += v.noiBang([
     [gdnh.canh.trai, gdnh.y + 40], [860, gdnh.y + 40], [860, payments.y + 148],
     [payments.canh.trai, payments.y + 148],
-  ], { dau: 'mot', cuoi: 'mot', nhan: 'đối soát theo ma_doi_soat', viTriNhan: [768, gdnh.y + 32] });
+  ], { dau: 'khong-mot', cuoi: 'khong-mot', nhan: 'khớp payment_id', viTriNhan: [790, gdnh.y + 32] });
 
   // discount_codes --- payments (ma giam gia ap cho phien tra tien)
   s += v.noiBang([
@@ -157,7 +159,7 @@ function kho() {
     'han_su_dung', 'so_luong_con_lai',
   ]);
   // Cot C: nguyen lieu, cong thuc
-  const dvt = v.hopBang(700, 40, 'don_vi_tinh', ['PK id_dvt', 'ten_dvt', 'ky_hieu']);
+  const dvt = v.hopBang(700, 40, 'don_vi_tinh', ['PK id_dvt', 'ten_dvt', 'loai']);
   const nl = v.hopBang(700, 175, 'nguyen_lieu', [
     'PK id_nl', 'ten_nl', 'FK id_dvt', 'so_luong', 'dinh_muc_min', 'gia_von', 'han_su_dung_ngay',
   ]);
@@ -169,7 +171,7 @@ function kho() {
   const phieuXuat = v.hopBang(1030, 40, 'phieu_xuat', [
     'PK id_px', 'ma_phieu', 'ly_do', 'FK id_nv', 'thoi_diem', 'tong_gia_tri',
   ]);
-  const xuatKho = v.hopBang(1030, 200, 'xuat_kho', [
+  const xuatKho = v.hopBang(1030, 228, 'xuat_kho', [
     'PK id_xk', 'FK id_nl', 'FK id_mon', 'FK id_px', 'sesis', 'so_luong', 'gia_tri', 'ly_do', 'ngay_xuat',
   ]);
   // Cot E: ket qua hoc may
@@ -203,7 +205,7 @@ function kho() {
     { nhan: 'cung cấp', viTriNhan: [ncc.canh.giuaX + 44, ncc.canh.duoi + 26] });
   // phieu_nhap 1 --- n chi_tiet_phieu_nhap
   s += v.noiBang([[phieuNhap.canh.giuaX, phieuNhap.canh.duoi], [phieuNhap.canh.giuaX, ctpn.canh.tren]],
-    { nhan: 'gồm lô', viTriNhan: [phieuNhap.canh.giuaX + 38, phieuNhap.canh.duoi + 26] });
+    { nhan: 'gồm lô', viTriNhan: [phieuNhap.canh.giuaX + 34, phieuNhap.canh.duoi + 48] });
   // don_vi_tinh 1 --- n nguyen_lieu
   s += v.noiBang([[dvt.canh.giuaX, dvt.canh.duoi], [dvt.canh.giuaX, nl.canh.tren]],
     { nhan: 'đơn vị', viTriNhan: [dvt.canh.giuaX + 38, dvt.canh.duoi + 22] });
@@ -211,8 +213,8 @@ function kho() {
   s += v.noiBang([[nl.canh.trai, nl.y + 60], [665, nl.y + 60], [665, ctpn.y + 96], [ctpn.canh.phai, ctpn.y + 96]],
     { nhan: 'nhập theo lô', viTriNhan: [612, ctpn.y + 88] });
   // nguyen_lieu 1 --- n chi_tiet_don_mua
-  s += v.noiBang([[nl.canh.trai, nl.y + 130], [640, nl.y + 130], [640, 450], [250, 450], [250, ctdm.y + 100],
-    [ctdm.canh.phai, ctdm.y + 100]], { nhan: 'đặt mua', viTriNhan: [560, 442] });
+  s += v.noiBang([[nl.canh.trai, nl.y + 130], [640, nl.y + 130], [640, 428], [250, 428], [250, ctdm.y + 100],
+    [ctdm.canh.phai, ctdm.y + 100]], { nhan: 'đặt mua', viTriNhan: [560, 422] });
   // nguyen_lieu 1 --- n cong_thuc
   s += v.noiBang([[nl.canh.giuaX, nl.canh.duoi], [nl.canh.giuaX, congThuc.canh.tren]],
     { nhan: 'định lượng', viTriNhan: [nl.canh.giuaX + 52, nl.canh.duoi + 22] });
@@ -260,30 +262,30 @@ function nhanSu() {
   const chucDanh = v.hopBang(30, 250, 'chuc_danh', [
     'PK id_cd', 'ma_cd', 'ten_cd', 'FK id_bp', 'cap_bac', 'FK id_cd_cha', 'la_quan_ly',
   ]);
-  const quyen = v.hopBang(30, 500, 'quyen', ['PK id_quyen', 'ma_quyen', 'ten_quyen', 'nhom']);
+  const quyen = v.hopBang(30, 500, 'quyen', ['PK id_q', 'ma_q', 'ten_q', 'nhom_q']);
 
   const cdQuyen = v.hopBang(330, 500, 'chuc_danh_quyen', [
-    'PK id', 'FK id_cd', 'FK id_quyen', 'duoc_phep',
+    'PK id', 'FK id_cd', 'FK id_q', 'duoc_cap',
   ]);
   const nhanVien = v.hopBang(330, 40, 'nhan_vien', [
     'PK id_nv', 'ten', 'sodienthoai', 'email', 'FK id_cd', 'chucvu', 'username',
     'passwords', 'ngayvaolam', 'trangthai',
   ]);
   const uyQuyen = v.hopBang(330, 320, 'uy_quyen', [
-    'PK id', 'FK id_nv_giao', 'FK id_nv_nhan', 'tu_ngay', 'den_ngay',
+    'PK id', 'FK id_nv_giao', 'FK id_nv_nhan', 'tu_luc', 'den_luc',
   ]);
 
   const chamCong = v.hopBang(660, 40, 'cham_cong', [
-    'PK id', 'FK id_nv', 'ngay', 'gio_vao', 'gio_ra', 'so_gio', 'phuong_thuc',
+    'PK id_cc', 'FK id_nv', 'ngay', 'gio_vao', 'gio_ra', 'tong_gio', 'phuong_thuc_vao',
   ]);
   const lichLam = v.hopBang(660, 250, 'lich_lam_viec', [
-    'PK id', 'FK id_nv', 'ngay', 'ca', 'trang_thai',
+    'PK id_lich', 'FK id_nv', 'ngay', 'ca', 'trangthai',
   ]);
   const nghiPhep = v.hopBang(660, 410, 'nghi_phep', [
-    'PK id', 'FK id_nv', 'tu_ngay', 'den_ngay', 'ly_do', 'trang_thai',
+    'PK id_np', 'FK id_nv', 'ngay_bat_dau', 'ngay_ket_thuc', 'ly_do', 'trang_thai',
   ]);
   const luong = v.hopBang(660, 590, 'luong', [
-    'PK id', 'FK id_nv', 'thang', 'luong_co_ban', 'phu_cap', 'thuc_linh',
+    'PK id_luong', 'FK id_nv', 'thang', 'luong_cung', 'phu_cap', 'tong_luong',
   ]);
 
   const khuonMat = v.hopBang(990, 40, 'khuon_mat_nv', [
@@ -291,7 +293,7 @@ function nhanSu() {
     'do_net', 'dang_dung',
   ]);
   const nhatKy = v.hopBang(990, 270, 'nhat_ky_nhan_dien', [
-    'PK id', 'FK id_nv', 'ket_qua', 'do_tuong_dong', 'ly_do', 'thoi_diem',
+    'PK id', 'FK id_nv_du_doan', 'ket_qua', 'do_tuong_dong', 'hanh_dong', 'thoi_diem',
   ]);
   const ccGps = v.hopBang(990, 460, 'cham_cong_gps', [
     'PK id', 'FK id_nv', 'vi_do', 'kinh_do', 'khoang_cach_m', 'hop_le', 'anh_selfie',
@@ -307,13 +309,13 @@ function nhanSu() {
   s += v.noiBang([
     [chucDanh.canh.trai, chucDanh.y + 100], [12, chucDanh.y + 100],
     [12, chucDanh.y + 140], [chucDanh.canh.trai, chucDanh.y + 140],
-  ], { dau: 'mot', cuoi: 'nhieu', nhan: 'cấp trên', viTriNhan: [52, chucDanh.y + 156] });
+  ], { dau: 'mot', cuoi: 'nhieu', nhan: 'cấp trên', viTriNhan: [40, chucDanh.canh.duoi + 16] });
 
   // chuc_danh 1 --- n nhan_vien
   s += v.noiBang([
     [chucDanh.canh.phai, chucDanh.y + 60], [290, chucDanh.y + 60],
     [290, nhanVien.y + 190], [nhanVien.canh.trai, nhanVien.y + 190],
-  ], { nhan: 'giữ chức danh', viTriNhan: [225, chucDanh.y + 52] });
+  ], { nhan: 'giữ chức danh', viTriNhan: [(chucDanh.canh.phai + 290) / 2, chucDanh.y + 52] });
 
   // quyen n --- chuc_danh_quyen --- chuc_danh (bang noi)
   s += v.noiBang([[quyen.canh.phai, quyen.y + 56], [cdQuyen.canh.trai, quyen.y + 56]], {});
@@ -348,14 +350,16 @@ function nhanSu() {
    * di sang phai, vi di thang se cat qua cot bang cham cong o giua.
    */
   const noiXa = (b, i, nhan) => {
-    const xRoi = 560 + i * 30;          // cho roi khoi canh duoi nhan_vien
+    const yRoi = nhanVien.canh.duoi - 40 + i * 15;  // roi tu canh phai nhan_vien
+    const xRe = 600 + i * 12;           // cot doc rieng, truoc cot x = 640
     const yNgang = 382 + i * 9;         // hanh lang ngang rieng cho tung duong
-    const xDoc = 930 + i * 20;          // cot doc rieng cho tung duong
+    const xDoc = 880 + i * 15;          // cot doc rieng cho tung duong
     const yVao = b.y + 44;
+    // Nhan dat tren doan ngang cuoi cung, ngay truoc hop dich.
     return v.noiBang([
-      [xRoi, nhanVien.canh.duoi], [xRoi, yNgang], [xDoc, yNgang],
+      [nhanVien.canh.phai, yRoi], [xRe, yRoi], [xRe, yNgang], [xDoc, yNgang],
       [xDoc, yVao], [b.canh.trai, yVao],
-    ], { nhan, viTriNhan: [(xRoi + xDoc) / 2, yNgang - 8] });
+    ], { nhan, viTriNhan: [(xDoc + b.canh.trai) / 2, yVao - 7] });
   };
   s += noiXa(khuonMat, 0, 'mẫu khuôn mặt');
   s += noiXa(nhatKy, 1, 'nhật ký nhận diện');
@@ -417,7 +421,7 @@ function giaoHang() {
     'do_chinh_xac_m', 'toc_do_kmh', 'huong', 'pin', 'luc',
   ]);
   const viTriMoi = v.hopBang(1040, 540, 'vi_tri_shipper_moi_nhat', [
-    'PK id_shipper', 'FK id_giao', 'vi_do', 'kinh_do', 'do_chinh_xac_m', 'luc',
+    'PF id_shipper', 'FK id_giao', 'vi_do', 'kinh_do', 'do_chinh_xac_m', 'luc',
   ]);
 
   // Cot 5: phan cong va khu vuc giao (migration 035)
@@ -446,7 +450,7 @@ function giaoHang() {
   // nhan_vien 1 --- 1 shipper: mot nhan vien co toi da mot ho so nguoi giao
   s += v.noiBang([
     [nhanVien.canh.phai, 474], [300, 474], [300, 200], [shipper.canh.trai, 200],
-  ], { cuoi: 'mot', nhan: 'lập hồ sơ', viTriNhan: [246, 466] });
+  ], { cuoi: 'khong-mot', nhan: 'lập hồ sơ', viTriNhan: [246, 466] });
 
   // shipper 1 --- n don_giao_hang
   s += v.noiBang([[shipper.canh.phai, 170], [donGiao.canh.trai, 170]],
@@ -455,7 +459,7 @@ function giaoHang() {
   // hopdong 1 --- 1 don_giao_hang: moi phien don hang sinh toi da mot don giao
   s += v.noiBang([
     [hopDong.canh.phai, 650], [650, 650], [650, 340], [donGiao.canh.trai, 340],
-  ], { cuoi: 'mot', nhan: 'phát sinh từ', viTriNhan: [650, 642] });
+  ], { cuoi: 'khong-mot', nhan: 'phát sinh từ', viTriNhan: [528, 642] });
 
   // don_giao_hang 1 --- n nhat_ky_giao_hang
   s += v.noiBang([[donGiao.canh.phai, 100], [nhatKy.canh.trai, 100]],
@@ -465,20 +469,20 @@ function giaoHang() {
   const xVet = shipper.canh.giuaX - 28;
   s += v.noiBang([
     [xVet, shipper.canh.duoi], [xVet, 470], [viTri.canh.trai, 470],
-  ], { nhan: 'vết đường', viTriNhan: [xVet + 90, 462] });
+  ], { nhan: 'vết đường', viTriNhan: [xVet + 130, 462] });
 
   // shipper 1 --- 1 vi_tri_shipper_moi_nhat (ghi de, moi nguoi giao mot dong)
   const xMoi = shipper.canh.giuaX + 50;
   s += v.noiBang([
     [xMoi, shipper.canh.duoi], [xMoi, 596], [viTriMoi.canh.trai, 596],
-  ], { cuoi: 'mot', nhan: 'vị trí hiện tại', viTriNhan: [xMoi + 110, 588] });
+  ], { cuoi: 'khong-mot', nhan: 'vị trí hiện tại', viTriNhan: [xMoi + 66, 588] });
 
   // don_giao_hang 1 --- n phan_cong_giao (moi lan moi / go don la mot dong)
   s += v.noiBang([[donGiao.canh.phai, 268], [1300, 268], [1300, 400], [phanCong.canh.trai, 400]],
     { nhan: 'lượt phân', viTriNhan: [1262, 392] });
   // khu_vuc_giao 1 --- n don_giao_hang (theo ma_khu_vuc)
   s += v.noiBang([[khuVuc.canh.trai, 232], [donGiao.canh.phai, 232]],
-    { dau: 'mot', cuoi: 'nhieu', nhan: 'thuộc khu (ma_khu_vuc)', viTriNhan: [1196, 224] });
+    { dau: 'mot', cuoi: 'nhieu', nhan: 'thuộc khu (ma_khu_vuc)', viTriNhan: [(donGiao.canh.phai + khuVuc.canh.trai) / 2, 248] });
   // shipper 1 --- n phan_cong_giao: vong duoi day hinh
   s += v.noiBang([[shipper.x + 8, shipper.canh.duoi], [shipper.x + 8, 768], [phanCong.canh.giuaX, 768],
     [phanCong.canh.giuaX, phanCong.canh.duoi]], { nhan: 'shipper được mời nhận đơn', viTriNhan: [1200, 760] });
@@ -543,7 +547,7 @@ function datBanTiec() {
   // Cot 4: ban, khu vuc / sanh, mon an (bang dung chung voi phan he khac)
   const x4 = Math.max(rt.x + rt.w, lock.x + lock.w, pre.x + pre.w, dep.x + dep.w) + KHE;
   const ban = v.hopBang(x4, 40, 'ban', ['PK Id_ban', 'FK id_vitri', 'number_ban', 'so_cho', 'trangthai'], { lop: 'phu' });
-  const vitri = v.hopBang(x4, 230, 'vitri', ['PK id_vitri', 'name_vitri', 'tiec_toi_thieu', 'tiec_toi_da'], { lop: 'phu' });
+  const vitri = v.hopBang(x4, 230, 'vitri', ['PK id_vitri', 'Name_vitri', 'tiec_toi_thieu', 'tiec_toi_da'], { lop: 'phu' });
   const mon = v.hopBang(x4, 350, 'monan', ['PK id_mon', 'name_mon', 'gia_mon'], { lop: 'phu' });
 
   // Cot 5: dat tiec
@@ -552,11 +556,11 @@ function datBanTiec() {
     'PK id', 'ma_tiec', 'FK customer_id', 'ho_ten', 'so_dien_thoai', 'loai_tiec', 'ngay_to_chuc', 'buoi',
     'so_khach', 'so_ban', 'FK khu_vuc_id', 'FK thuc_don_id', 'tong_du_toan', 'trang_thai', 'FK nhan_vien_xu_ly',
   ]);
-  const tdt = v.hopBang(x5, 340, 'thuc_don_tiec', ['PK id', 'ma', 'loai_tiec', 'ten', 'gia_ban']);
-  const ttt = v.hopBang(x5, 480, 'dat_tiec_thanh_toan', [
+  const tdt = v.hopBang(x5, 375, 'thuc_don_tiec', ['PK id', 'ma', 'loai_tiec', 'ten', 'gia_ban']);
+  const ttt = v.hopBang(x5, 515, 'dat_tiec_thanh_toan', [
     'PK id', 'FK dat_tiec_id', 'so_tien', 'phuong_thuc', 'ma_giao_dich', 'nguoi_ghi_nhan',
   ]);
-  const lst = v.hopBang(x5, 640, 'dat_tiec_lich_su', [
+  const lst = v.hopBang(x5, 672, 'dat_tiec_lich_su', [
     'PK id', 'FK dat_tiec_id', 'tu_trang_thai', 'den_trang_thai', 'nguoi_doi',
   ]);
 
@@ -604,7 +608,7 @@ function datBanTiec() {
     { nhan: 'sảnh tổ chức', viTriNhan: [giua(vitri.canh.phai, tiec.canh.trai), 282] });
   // thuc_don_tiec 1 --- n dat_tiec
   s += v.noiBang([[tdt.canh.giuaX, tdt.canh.tren], [tdt.canh.giuaX, tiec.canh.duoi]],
-    { nhan: 'thực đơn', viTriNhan: [tdt.canh.giuaX + 42, tdt.canh.tren - 14] });
+    { nhan: 'thực đơn', viTriNhan: [tdt.canh.giuaX + 34, (tdt.canh.tren + tiec.canh.duoi) / 2 + 4] });
   // dat_tiec 1 --- n thanh toan / lich su: vong ben phai
   const xP1 = tiec.x + Math.max(tiec.w, ttt.w, lst.w) + 30;
   const xP2 = xP1 + 22;

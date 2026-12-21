@@ -737,7 +737,9 @@
       noi.appendChild(cham);
     }
 
-    if ((GD.hien_goi_y || KENH === 'noi_bo') && kem.goi_y && kem.goi_y.length) {
+    /* goi_y_bat_buoc: nút thao tác của luồng đặt bàn (Xác nhận / Đổi giờ / Hủy) luôn hiện,
+       kể cả khi quản lý tắt nút gợi ý chung cho giống người thật. */
+    if ((GD.hien_goi_y || KENH === 'noi_bo' || kem.goi_y_bat_buoc) && kem.goi_y && kem.goi_y.length) {
       var g = document.createElement('div');
       g.className = 'cb-goiy';
       kem.goi_y.forEach(function (cau) {

@@ -19,6 +19,7 @@ const daNgonNgu = require('./chatbotDaNgonNgu');
 const triThuc = require('./chatbotTriThuc');
 const triNho = require('./chatbotTriNho');
 const ai = require('./chatbotAI');
+const datBanChat = require('./chatbotDatBan');
 
 const MAC_DINH_URL = 'http://127.0.0.1:8000';
 const TIMEOUT_MS = 15000;        // mot luot hoi phai nhanh; qua lau thi du phong
@@ -186,6 +187,27 @@ const chatbotService = {
       }
       return sach;
     };
+
+    // DAT BAN QUA HOI THOAI: chay TRUOC moi tang khac vi khi khach dang o giua
+    // luong dat ban, cau "7h" / "6 nguoi" / "xac nhan" chi co nghia voi luong nay.
+    // Chi kenh khach + tieng Viet; cau khong thuoc luong dat ban -> tra null, di tiep.
+    if (laKhach && ngonNgu === 'vi' && tl.bat_dat_ban !== false) {
+      try {
+        const kqDat = await datBanChat.xuLy(cauHoi, { session, nho });
+        if (kqDat) {
+          kqDat.van_ban = triThuc.apDung(kqDat.van_ban, tl, ctx);
+          return hoanTat(kqDat);
+        }
+      } catch (err) {
+        // Loi CSDL giua luong dat ban: khong lam sap chatbot, moi khach dung form.
+        console.error('[chatbot] dat ban hoi thoai:', err.message);
+        return hoanTat({
+          van_ban: triThuc.apDung('😥 Hệ thống đặt bàn đang bận một chút. Bạn đặt nhanh trên trang **Đặt bàn** hoặc gọi **{hotline}** giúp mình nha.', tl, ctx),
+          y_dinh: 'dat_ban:loi', tin_cay: 1, nguon: 'dat_ban',
+          lien_ket: [{ nhan: 'Mở trang Đặt bàn', url: '/dat-ban' }],
+        });
+      }
+    }
 
     // Quan ly hoi so lieu -> mo hinh ML truoc (doanh thu, ban trong...), khong hieu moi xuong kho.
     let ketQuaML = null;

@@ -79,6 +79,7 @@ const MAC_DINH = {
   nut_them_gio: true,
   goi_y_mon_ban_chay: true,
   bat_ml: true,
+  bat_dat_ban: true,              // dat ban qua hoi thoai (services/chatbotDatBan.js)
   bat_tu_khoa: true,              // bat tu khoa: co tu khoa cua chu de la tra loi
   bat_y_dinh_ngam: true,          // hieu y khach: "doi qua" -> muon an -> goi y mon
   nguong_tu_khoa: 0.6,            // 1 cum tu khoa trung nguyen = 1.0; 1 tu don = 0.75

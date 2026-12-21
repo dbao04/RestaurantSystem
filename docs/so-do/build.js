@@ -54,15 +54,20 @@ function chuGiaiMoi() {
   // --- hang 1: so do lop va luoc do CSDL ---
   s += `<text class="tx-goi" x="14" y="20">L&#7898;P V&#192; L&#431;&#7906;C &#272;&#7890; CSDL</text>`;
   s += v.hopLop(14, 32, 'Tên lớp', ['− thuộc tính'], ['+ phương thức()'], { khuonMau: 'module' }).svg;
-  s += v.hopBang(210, 32, 'ten_bang', ['PK khoá chính', 'FK khoá ngoại']).svg;
+  s += v.hopBang(210, 32, 'ten_bang', ['PK khoá chính', 'FK khoá ngoại', 'cột thường']).svg;
   s += v.quanHeLop([[400, 60], [480, 60]], 'cg3', { kieu: 'phu-thuoc' });
   s += `<text class="tx-ghi" x="400" y="82">phụ thuộc «use»</text>`;
   s += v.quanHeLop([[560, 60], [640, 60]], 'cg3', { kieu: 'cau-thanh' });
   s += `<text class="tx-ghi" x="560" y="82">cấu thành</text>`;
   s += v.quanHeLop([[700, 60], [780, 60]], 'cg3', { kieu: 'gop' });
   s += `<text class="tx-ghi" x="700" y="82">gộp</text>`;
-  s += v.noiBang([[850, 60], [960, 60]], { dau: 'mot', cuoi: 'nhieu' });
-  s += `<text class="tx-ghi" x="840" y="82">một &#8212; nhiều (chân quạ)</text>`;
+  // Ky phap Information Engineering nhu Visual Paradigm: ve dau mut phai.
+  [['mot', 'đúng một'], ['khong-mot', 'không hoặc một'],
+   ['nhieu', 'không hoặc nhiều'], ['mot-nhieu', 'một hoặc nhiều']].forEach(([loai, chu], i) => {
+    const y = 34 + i * 24;
+    s += v.noiBang([[840, y], [905, y]], { dau: null, cuoi: loai });
+    s += `<text class="tx-ghi" x="916" y="${y + 4}">${chu}</text>`;
+  });
 
   // --- hang 2: so do tuan tu ---
   s += `<text class="tx-goi" x="14" y="150">TU&#7846;N T&#7920;</text>`;
@@ -88,7 +93,7 @@ function chuGiaiMoi() {
   s += v.nutCuoi(890, 330);
   s += `<text class="tx-ghi" x="866" y="366">kết thúc</text>`;
 
-  return v.khung('cg3', 1010, 390, 'Chú giải ký hiệu sơ đồ lớp, lược đồ CSDL, tuần tự và hoạt động', s);
+  return v.khung('cg3', 1040, 390, 'Chú giải ký hiệu sơ đồ lớp, lược đồ CSDL, tuần tự và hoạt động', s);
 }
 
 /* ----------------------------------------------------------------- noi dung */
