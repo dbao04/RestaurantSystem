@@ -35,7 +35,7 @@ function boi(req) {
 // ===========================================================================
 
 /** So do to chuc - moi nhan vien deu xem duoc de biet minh bao cao cho ai. */
-router.get(['/to-chuc', '/staff/to-chuc'], canDangNhap, bat(async (req, res) => {
+router.get(['/to-chuc', '/staff/to-chuc', '/admin/to-chuc'], canDangNhap, bat(async (req, res) => {
   const [cay, boPhan, tongQuan] = await Promise.all([
     toChuc.soDoToChuc(),
     toChuc.danhSachBoPhan(),
